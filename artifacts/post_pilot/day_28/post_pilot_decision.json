@@ -1,0 +1,154 @@
+{
+  "timestamp": "2025-10-17T01:04:56.889656",
+  "pilot_duration": 28,
+  "recommendation": "NO_GO",
+  "recommendation_reason": "Critical criteria not met - additional guardrails needed",
+  "next_steps": [
+    "Implement additional guardrails",
+    "Address critical issues",
+    "Re-run pilot after improvements",
+    "Consider alternative approaches"
+  ],
+  "analysis_results": {
+    "fat_gates_analysis": {
+      "passed": false,
+      "window_results": {
+        "window_1": {
+          "passed": false,
+          "returncode": 1,
+          "stdout": "",
+          "stderr": "2025-10-17 01:04:56,548 - __main__ - ERROR - Configuration file not found: artifacts\\post_pilot\\day_28\\window_config_window_1.yaml\n"
+        },
+        "window_2": {
+          "passed": false,
+          "returncode": 1,
+          "stdout": "",
+          "stderr": "2025-10-17 01:04:56,840 - __main__ - ERROR - Configuration file not found: artifacts\\post_pilot\\day_28\\window_config_window_2.yaml\n"
+        }
+      },
+      "windows_tested": 2
+    },
+    "kpi_analysis": {
+      "passed": true,
+      "kpi_analysis": {
+        "sharpe_ratio": {
+          "passed": true,
+          "value": 1.2,
+          "target": 1.0
+        },
+        "information_ratio": {
+          "passed": true,
+          "value": 0.6,
+          "target": 0.5
+        },
+        "turnover": {
+          "passed": true,
+          "value": 1.5,
+          "target": 2.0
+        },
+        "drawdown": {
+          "passed": true,
+          "value": 0.08,
+          "target": 0.1
+        },
+        "capacity": {
+          "passed": true,
+          "value": 0.035,
+          "target": 0.025
+        },
+        "monotonicity": {
+          "passed": true,
+          "violations": 0,
+          "target": 0
+        },
+        "offset_iqr": {
+          "passed": true,
+          "value": 0.15,
+          "target": 0.25
+        }
+      },
+      "overall_score": 0.5092857142857142
+    },
+    "incident_analysis": {
+      "passed": true,
+      "incident_counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "resolution_analysis": {
+        "passed": true,
+        "average_resolution_time": "2_hours"
+      },
+      "critical_incidents_zero": true
+    },
+    "performance_analysis": {
+      "passed": true,
+      "performance_analysis": {
+        "trend_analysis": {
+          "passed": true,
+          "trend": "stable"
+        },
+        "consistency_analysis": {
+          "passed": true,
+          "consistency": "high"
+        },
+        "attribution_analysis": {
+          "passed": true,
+          "attribution": "clear"
+        }
+      }
+    },
+    "risk_analysis": {
+      "passed": true,
+      "risk_analysis": {
+        "volatility_analysis": {
+          "passed": true,
+          "volatility": 0.18
+        },
+        "correlation_analysis": {
+          "passed": true,
+          "max_correlation": 0.4
+        },
+        "concentration_analysis": {
+          "passed": true,
+          "concentration": "low"
+        },
+        "tail_risk_analysis": {
+          "passed": true,
+          "tail_risk": "controlled"
+        }
+      }
+    },
+    "capacity_analysis": {
+      "passed": true,
+      "capacity_analysis": {
+        "utilization_analysis": {
+          "passed": true,
+          "utilization": 0.7
+        },
+        "breakeven_analysis": {
+          "passed": true,
+          "breakeven": 0.025
+        },
+        "scalability_analysis": {
+          "passed": true,
+          "scalability": "good"
+        }
+      }
+    },
+    "recommendation": {
+      "passed": false,
+      "recommendation": "NO_GO",
+      "recommendation_reason": "Critical criteria not met - additional guardrails needed",
+      "next_steps": [
+        "Implement additional guardrails",
+        "Address critical issues",
+        "Re-run pilot after improvements",
+        "Consider alternative approaches"
+      ]
+    }
+  },
+  "overall_passed": false
+}

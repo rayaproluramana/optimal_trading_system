@@ -1,0 +1,19 @@
+{
+  "run_id": "test_run_001",
+  "archive_path": "artifacts\\archives\\test_run_001_20251017_011229.zip",
+  "archive_size": 2742,
+  "created_at": "2025-10-17T01:12:29.519534",
+  "artifact_dir": "artifacts\\day0\\pilot-20240115",
+  "files_included": [
+    {
+      "path": "artifact_config.json",
+      "size": 776,
+      "modified": "2025-10-17T01:04:36.456913"
+    },
+    {
+      "path": "day0_results.json",
+      "size": 13309,
+      "modified": "2025-10-17T01:04:37.135651"
+    }
+  ]
+}

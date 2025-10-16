@@ -1,0 +1,16 @@
+{
+  "base_path": "s3://optimal-trading-system-artifacts/pilot-20240115/",
+  "artifacts": {
+    "manifest.json": "s3://optimal-trading-system-artifacts/pilot-20240115/manifest.json",
+    "metrics.json": "s3://optimal-trading-system-artifacts/pilot-20240115/metrics.json",
+    "tripwire.json": "s3://optimal-trading-system-artifacts/pilot-20240115/tripwire.json",
+    "logs.ndjson": "s3://optimal-trading-system-artifacts/pilot-20240115/logs.ndjson",
+    "capacity_curve.csv": "s3://optimal-trading-system-artifacts/pilot-20240115/capacity_curve.csv",
+    "cost_sweep.csv": "s3://optimal-trading-system-artifacts/pilot-20240115/cost_sweep.csv"
+  },
+  "retention_policy": {
+    "hot_storage": "30_days",
+    "cold_storage": "1_year",
+    "archive": "7_years"
+  }
+}

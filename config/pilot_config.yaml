@@ -1,0 +1,130 @@
+# Pilot Configuration
+# =================
+
+# Pilot execution settings
+pilot:
+  name: "optimal_trading_system_pilot"
+  duration_days: 28
+  start_date: "2024-01-15"
+  end_date: "2024-02-12"
+  
+# Trading calendar configuration
+calendars:
+  primary_exchange: "NSE"
+  trading_calendar: "NSE"
+  corporate_actions_calendar: "NSE"
+  holiday_calendar: "NSE"
+  timezone: "Asia/Kolkata"
+  
+# Data configuration
+data:
+  symbols_list_path: "data/symbols.csv"
+  prices_path: "data/prices.parquet"
+  corporate_actions_path: "data/corporate_actions.parquet"
+  fundamentals_path: "data/fundamentals.parquet"
+  universe_path: "data/universe.parquet"
+  
+# Model configuration
+model:
+  cv_splits: 5
+  embargo_days: 1
+  test_size: 0.2
+  validation_size: 0.2
+  random_state: 42
+  
+# Risk management
+risk:
+  max_drawdown: 0.10
+  volatility_target: 0.15
+  max_position_size: 0.05
+  max_sector_exposure: 0.20
+  max_correlation: 0.7
+  
+# Execution configuration
+execution:
+  order_type: "limit"
+  execution_algorithm: "TWAP"
+  max_order_size: 0.01
+  min_order_size: 0.001
+  order_timeout: 300
+  
+# Cost configuration
+costs:
+  spread_bps: 5
+  commission_bps: 2
+  impact_model: "square_root"
+  impact_factor: 0.1
+  
+# Monitoring configuration
+monitoring:
+  metrics_collection: true
+  alerting: true
+  dashboards: true
+  logging: true
+  log_level: "INFO"
+  
+# Artifact storage
+artifacts:
+  base_path: "s3://optimal-trading-system-artifacts/"
+  manifest_path: "s3://optimal-trading-system-artifacts/manifests/"
+  metrics_path: "s3://optimal-trading-system-artifacts/metrics/"
+  logs_path: "s3://optimal-trading-system-artifacts/logs/"
+  reports_path: "s3://optimal-trading-system-artifacts/reports/"
+  
+# Kill switch configuration
+kill_switch:
+  enabled: true
+  triggers:
+    - "tripwire_violation"
+    - "data_corruption"
+    - "system_failure"
+    - "excessive_drawdown"
+  response_time: "immediate"
+  notification: true
+  
+# SLO thresholds
+slos:
+  run_success_rate:
+    target: 0.99
+    alert: 0.99
+    critical: 0.95
+  
+  tripwires:
+    target: 0
+    alert: 1
+    critical: 3
+  
+  offset_variability:
+    sharpe_iqr:
+      target: 0.25
+      alert: 0.25
+      critical: 0.5
+    win_rate_iqr:
+      target: 0.05
+      alert: 0.05
+      critical: 0.10
+  
+  cost_monotonicity:
+    target: 0
+    alert: 1
+    critical: 2
+  
+  capacity:
+    target: 0.025
+    alert: 0.025
+    critical: 0.01
+  
+  oos_performance:
+    sharpe_retention:
+      target: 0.60
+      alert: 0.60
+      critical: 0.40
+    ir_sign_consistency:
+      target: 1
+      alert: 0
+      critical: 0
+  
+  signal_latency:
+    target: 300
+    alert: 300
+    critical: 600

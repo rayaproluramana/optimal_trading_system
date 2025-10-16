@@ -1,0 +1,165 @@
+# Canary Configuration
+# ===================
+
+# Canary deployment phases
+phases:
+  shadow:
+    name: "shadow_live"
+    duration_days: 14
+    description: "No orders, same infrastructure as production"
+    infrastructure:
+      environment: "shadow"
+      infrastructure_type: "production_replica"
+      data_sources: "production"
+      compute_resources: "production_equivalent"
+      networking: "production_replica"
+    
+    monitoring:
+      metrics: "full_metrics"
+      alerts: "shadow_alerts"
+      dashboards: "shadow_dashboards"
+      logging: "full_logging"
+    
+    risk_controls:
+      position_limits: "shadow_limits"
+      loss_limits: "shadow_limits"
+      kill_switch: "shadow_mode"
+  
+  tiny_capital:
+    name: "tiny_capital"
+    duration_days: 14
+    description: "1-5 bps of ADV cap per instrument with Kelly/2 sizing"
+    
+    capital:
+      total_capital: 100000  # $100k total
+      per_instrument_cap: 0.0001  # 1 bps of ADV
+      max_instruments: 50
+      daily_cap: 0.0005  # 5 bps daily
+      allocation_method: "equal_weight"
+    
+    position_limits:
+      max_position_size: 0.0001  # 1 bps of ADV
+      max_total_exposure: 0.01  # 1% of total capital
+      max_sector_exposure: 0.002  # 0.2% per sector
+      max_correlation: 0.5
+    
+    loss_limits:
+      daily_loss_limit: 0.001  # 0.1% daily loss limit
+      weekly_loss_limit: 0.005  # 0.5% weekly loss limit
+      monthly_loss_limit: 0.02  # 2% monthly loss limit
+      kill_switch_threshold: 0.002  # 0.2% kill switch
+    
+    kelly_sizing:
+      kelly_fraction: 0.5  # Kelly/2
+      min_position_size: 0.00001  # Minimum position size
+      max_position_size: 0.0001  # Maximum position size
+      kelly_calculation: "dynamic"
+      risk_adjustment: "volatility_adjusted"
+    
+    order_management:
+      order_type: "limit"
+      execution_algorithm: "TWAP"
+      max_order_size: 0.0001
+      min_order_size: 0.00001
+      order_timeout: 300
+    
+    execution_monitoring:
+      monitoring: "real_time"
+      alerts: "execution_alerts"
+      reporting: "execution_reports"
+      slippage_tracking: "full"
+    
+    risk_controls:
+      position_limits: "enforced"
+      loss_limits: "enforced"
+      correlation_limits: "enforced"
+      volatility_limits: "enforced"
+      kill_switch: "active"
+  
+  gradual_ramp:
+    name: "gradual_ramp"
+    duration_days: 56
+    description: "Capacity curve and drawdown governance tied scaling"
+    
+    capacity_analysis:
+      breakeven_capacity: 0.025  # 2.5% ADV
+      optimal_capacity: 0.035  # 3.5% ADV
+      max_capacity: 0.05  # 5% ADV
+      capacity_utilization: 0.7  # 70% utilization
+    
+    drawdown_governance:
+      max_drawdown: 0.05  # 5% max drawdown
+      drawdown_alert: 0.03  # 3% alert threshold
+      recovery_threshold: 0.02  # 2% recovery threshold
+      governance_action: "reduce_capacity"
+    
+    ramp_schedule:
+      week_1:
+        capacity: 0.01
+        capital: 50000
+      week_2:
+        capacity: 0.015
+        capital: 75000
+      week_3:
+        capacity: 0.02
+        capital: 100000
+      week_4:
+        capacity: 0.025
+        capital: 125000
+      week_5:
+        capacity: 0.03
+        capital: 150000
+      week_6:
+        capacity: 0.035
+        capital: 175000
+      week_7:
+        capacity: 0.04
+        capital: 200000
+      week_8:
+        capacity: 0.045
+        capital: 225000
+    
+    ramp_monitoring:
+      capacity_monitoring: "real_time"
+      drawdown_monitoring: "real_time"
+      performance_monitoring: "real_time"
+      risk_monitoring: "real_time"
+      alerts: "ramp_alerts"
+    
+    ramp_risk_controls:
+      capacity_limits: "dynamic"
+      drawdown_limits: "enforced"
+      performance_limits: "enforced"
+      correlation_limits: "enforced"
+      kill_switch: "active"
+
+# Phase transition criteria
+transition_criteria:
+  shadow_to_tiny_capital:
+    - "infrastructure_stable"
+    - "data_pipeline_stable"
+    - "monitoring_functional"
+    - "risk_controls_active"
+  
+  tiny_capital_to_ramp:
+    - "zero_critical_incidents"
+    - "performance_targets_met"
+    - "risk_limits_respected"
+    - "capacity_utilization_stable"
+
+# Success criteria
+success_criteria:
+  shadow:
+    - "system_uptime_99_percent"
+    - "data_latency_acceptable"
+    - "monitoring_alerts_functional"
+  
+  tiny_capital:
+    - "daily_loss_limits_respected"
+    - "position_limits_enforced"
+    - "execution_slippage_acceptable"
+  
+  ramp:
+    - "capacity_targets_met"
+    - "drawdown_governance_active"
+    - "performance_consistency_maintained"

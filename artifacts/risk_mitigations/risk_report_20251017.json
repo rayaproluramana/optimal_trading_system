@@ -1,0 +1,60 @@
+{
+  "timestamp": "2025-10-17T01:04:53.364859",
+  "overall_status": "FAIL",
+  "risk_summary": {
+    "vendor_hiccups": {
+      "description": "Vendor/data hiccups",
+      "status": "FAIL",
+      "mitigation": "dual-source readiness; fail closed (kill-switch)",
+      "monitoring": "vendor_health_checks",
+      "alert_threshold": "any_failure",
+      "response_time": "immediate"
+    },
+    "corporate_actions_drift": {
+      "description": "Corporate actions drift",
+      "status": "FAIL",
+      "mitigation": "nightly CA reconciliation; PIT audit on joins stays mandatory",
+      "monitoring": "ca_reconciliation_checks",
+      "alert_threshold": "mismatch_detected",
+      "response_time": "4_hours"
+    },
+    "regime_shock": {
+      "description": "Regime shock",
+      "status": "FAIL",
+      "mitigation": "add weekly regime diagnostics to the report; keep conformal bounds tracked by regime",
+      "monitoring": "regime_diagnostics",
+      "alert_threshold": "regime_change_detected",
+      "response_time": "24_hours"
+    },
+    "cost_model_drift": {
+      "description": "Cost model drift",
+      "status": "FAIL",
+      "mitigation": "re-fit impact parameters monthly; watch monotonicity trend",
+      "monitoring": "cost_model_validation",
+      "alert_threshold": "monotonicity_violation",
+      "response_time": "1_week"
+    },
+    "symbol_churn_survivorship": {
+      "description": "Symbol churn/survivorship",
+      "status": "FAIL",
+      "mitigation": "spot-check symbol lists vs. the exchange master daily",
+      "monitoring": "symbol_list_validation",
+      "alert_threshold": "symbol_mismatch",
+      "response_time": "1_day"
+    }
+  },
+  "recommendations": [
+    "Address vendor_hiccups: dual-source readiness; fail closed (kill-switch)",
+    "Address corporate_actions_drift: nightly CA reconciliation; PIT audit on joins stays mandatory",
+    "Address regime_shock: add weekly regime diagnostics to the report; keep conformal bounds tracked by regime",
+    "Address cost_model_drift: re-fit impact parameters monthly; watch monotonicity trend",
+    "Address symbol_churn_survivorship: spot-check symbol lists vs. the exchange master daily"
+  ],
+  "next_actions": [
+    "Implement monitoring for vendor_hiccups",
+    "Implement monitoring for corporate_actions_drift",
+    "Implement monitoring for regime_shock",
+    "Implement monitoring for cost_model_drift",
+    "Implement monitoring for symbol_churn_survivorship"
+  ]
+}

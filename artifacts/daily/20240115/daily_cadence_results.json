@@ -1,0 +1,89 @@
+{
+  "date": "20240115",
+  "timestamp": "2025-10-17T01:04:45.865371",
+  "procedures": {
+    "morning_system_validation": {
+      "passed": false,
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "usage: run_configurable_backtest.py [-h] [--verbose] [--version]\n                                    {list,create,walkforward,report,fat,validate,run}\n                                    ...\nrun_configurable_backtest.py: error: unrecognized arguments: --config\n"
+    },
+    "morning_backtest_execution": {
+      "passed": false,
+      "returncode": 2,
+      "output_file": "artifacts\\daily\\20240115\\daily_20240115.json",
+      "stdout": "",
+      "stderr": "usage: run_configurable_backtest.py [-h] [--verbose] [--version]\n                                    {list,create,walkforward,report,fat,validate,run}\n                                    ...\nrun_configurable_backtest.py: error: unrecognized arguments: --config\n"
+    },
+    "morning_artifact_archival": {
+      "passed": false,
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "python: can't open file 'C:\\\\Users\\\\rvram\\\\optimal_trading_system\\\\scripts\\\\archive_daily_artifacts.py': [Errno 2] No such file or directory\n"
+    },
+    "morning_gate_checks": {
+      "passed": false,
+      "checks": {
+        "tripwires": false,
+        "fat_lite": true,
+        "determinism": true
+      }
+    },
+    "midday_kpi_review": {
+      "passed": true,
+      "kpi_status": {
+        "sharpe_ratio": {
+          "passed": true,
+          "value": 0
+        },
+        "information_ratio": {
+          "passed": true,
+          "value": 0
+        },
+        "max_drawdown": {
+          "passed": true,
+          "value": 0
+        },
+        "system_uptime": {
+          "passed": true,
+          "value": 0
+        }
+      },
+      "metrics": {}
+    },
+    "midday_alert_processing": {
+      "passed": true,
+      "alerts_processed": 0,
+      "processed_alerts": []
+    },
+    "midday_issue_management": {
+      "passed": true,
+      "issues_managed": 0,
+      "open_issues": 0
+    },
+    "evening_daily_report_generation": {
+      "passed": false,
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "2025-10-17 01:04:45,792 - __main__ - INFO - Daily report generator initialized for 20240115\n2025-10-17 01:04:45,792 - __main__ - INFO - Loading data for daily report...\n2025-10-17 01:04:45,792 - __main__ - WARNING - Metrics file not found for 20240115\n2025-10-17 01:04:45,792 - __main__ - WARNING - Tripwires file not found\n2025-10-17 01:04:45,792 - __main__ - WARNING - Logs file not found\n2025-10-17 01:04:45,792 - __main__ - INFO - Data loaded successfully\n2025-10-17 01:04:45,792 - __main__ - INFO - Generating daily report...\n2025-10-17 01:04:45,792 - __main__ - ERROR - Failed to load template: 'charmap' codec can't decode byte 0x8f in position 284: character maps to <undefined>\n2025-10-17 01:04:45,792 - __main__ - ERROR - Failed to save report: 'charmap' codec can't encode characters in position 81-82: character maps to <undefined>\n2025-10-17 01:04:45,792 - __main__ - ERROR - Report generation failed: 'charmap' codec can't encode characters in position 81-82: character maps to <undefined>\n"
+    },
+    "evening_dashboard_update": {
+      "passed": false,
+      "returncode": 1,
+      "stdout": "\n================================================================================\nPILOT DASHBOARD\n================================================================================\nGenerated: 2025-10-17 01:04:45\n================================================================================\n",
+      "stderr": "2025-10-17 01:04:45,837 - __main__ - INFO - CLI Dashboard initialized\n2025-10-17 01:04:45,838 - __main__ - INFO - Loading dashboard data...\n2025-10-17 01:04:45,838 - __main__ - WARNING - Metrics file not found, using empty data\n2025-10-17 01:04:45,838 - __main__ - WARNING - Tripwires file not found, using empty data\n2025-10-17 01:04:45,838 - __main__ - WARNING - Logs file not found, using empty data\n2025-10-17 01:04:45,838 - __main__ - INFO - Dashboard data loaded successfully\n2025-10-17 01:04:45,838 - __main__ - ERROR - Dashboard failed: 'charmap' codec can't encode character '\\U0001f4ca' in position 2: character maps to <undefined>\n"
+    },
+    "evening_log_rotation": {
+      "passed": false,
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "python: can't open file 'C:\\\\Users\\\\rvram\\\\optimal_trading_system\\\\scripts\\\\rotate_logs.py': [Errno 2] No such file or directory\n"
+    },
+    "evening_system_maintenance": {
+      "passed": true,
+      "temp_files_cleaned": 0,
+      "cache_files_cleaned": 0
+    }
+  },
+  "overall_passed": false
+}

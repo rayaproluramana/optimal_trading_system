@@ -1,0 +1,74 @@
+{
+  "phase": "shadow",
+  "timestamp": "2025-10-17T01:04:51.009984",
+  "procedures": {
+    "shadow_infrastructure_setup": {
+      "passed": true,
+      "infrastructure_config": {
+        "environment": "shadow",
+        "infrastructure_type": "production_replica",
+        "data_sources": "production",
+        "compute_resources": "production_equivalent",
+        "networking": "production_replica"
+      }
+    },
+    "shadow_data_pipeline": {
+      "passed": true,
+      "data_pipeline_config": {
+        "data_sources": [
+          "market_data",
+          "corporate_actions",
+          "fundamentals"
+        ],
+        "processing": "real_time",
+        "storage": "shadow_storage",
+        "monitoring": "full_monitoring"
+      }
+    },
+    "shadow_signal_generation": {
+      "passed": false,
+      "returncode": 2,
+      "stdout": "",
+      "stderr": "usage: run_configurable_backtest.py [-h] [--verbose] [--version]\n                                    {list,create,walkforward,report,fat,validate,run}\n                                    ...\nrun_configurable_backtest.py: error: unrecognized arguments: --config --shadow-mode\n"
+    },
+    "shadow_portfolio_construction": {
+      "passed": true,
+      "portfolio_config": {
+        "construction_method": "shadow",
+        "position_calculation": "full",
+        "risk_limits": "shadow_limits",
+        "rebalancing": "shadow_rebalancing"
+      }
+    },
+    "shadow_risk_management": {
+      "passed": true,
+      "risk_config": {
+        "risk_limits": "shadow_limits",
+        "monitoring": "full_monitoring",
+        "alerts": "shadow_alerts",
+        "kill_switch": "shadow_mode"
+      }
+    },
+    "shadow_monitoring": {
+      "passed": true,
+      "monitoring_config": {
+        "metrics": "full_metrics",
+        "alerts": "shadow_alerts",
+        "dashboards": "shadow_dashboards",
+        "logging": "full_logging"
+      }
+    },
+    "shadow_validation": {
+      "passed": true,
+      "validation_checks": {
+        "infrastructure_ready": true,
+        "data_pipeline_ready": true,
+        "signal_generation_working": true,
+        "portfolio_construction_working": true,
+        "risk_management_working": true,
+        "monitoring_working": true
+      }
+    }
+  },
+  "overall_passed": false
+}
