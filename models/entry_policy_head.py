@@ -10,7 +10,8 @@ import numpy as np
 from typing import Dict, List, Optional, Tuple, Any
 import logging
 from datetime import datetime
-from sklearn.model_selection import TimeSeriesSplit
+# REMOVED: from sklearn.model_selection import TimeSeriesSplit - using PurgedCVTrainer instead
+from core_functionality.purged_cv_utility import PurgedCVTrainer, PurgedGroupTimeSeriesSplit
 from sklearn.metrics import mean_squared_error, mean_absolute_error
 import joblib
 

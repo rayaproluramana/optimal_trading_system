@@ -70,9 +70,14 @@ class CrossConformalRegressor(BaseEstimator, RegressorMixin):
         
         logger.info(f"Fitting cross-conformal regressor with {self.k_folds} folds")
         
-        # Create cross-validation splits
-        from sklearn.model_selection import KFold
-        kf = KFold(n_splits=self.k_folds, shuffle=True, random_state=self.random_state)
+        # Create cross-validation splits using PurgedCVTrainer
+        from core_functionality.purged_cv_utility import PurgedCVTrainer, PurgedGroupTimeSeriesSplit
+        
+        # Use PurgedGroupTimeSeriesSplit for conformal calibration
+        cv_splitter = PurgedGroupTimeSeriesSplit(
+            n_splits=self.k_folds, 
+            embargo_days=1
+        )
         
         # Initialize storage for each fold
         fold_predictions = []
@@ -80,7 +85,7 @@ class CrossConformalRegressor(BaseEstimator, RegressorMixin):
         fold_mondrian_keys = []
         
         # Fit models on each fold
-        for fold_idx, (train_idx, val_idx) in enumerate(kf.split(X)):
+        for fold_idx, (train_idx, val_idx) in enumerate(cv_splitter.split(X, y, timestamps)):
             logger.info(f"Training fold {fold_idx + 1}/{self.k_folds}")
             
             X_train, X_val = X[train_idx], X[val_idx]

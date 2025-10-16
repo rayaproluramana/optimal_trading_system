@@ -16,7 +16,8 @@ import joblib
 from sqlalchemy import text
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import train_test_split
+# REMOVED: from sklearn.model_selection import train_test_split - using PurgedCVTrainer instead
+from core_functionality.purged_cv_utility import PurgedCVTrainer, PurgedGroupTimeSeriesSplit
 import lightgbm as lgb
 
 # Add project root to path
