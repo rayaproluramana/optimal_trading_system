@@ -364,17 +364,17 @@ class SafeScaler(BaseEstimator, TransformerMixin):
         if self.scaler_type == "standard":
             self.scaler_pipeline = Pipeline([
                 ('scaler', StandardScaler(copy=self.copy)),
-                ('dummy', None)  # Placeholder for model
+                ('passthrough', 'passthrough')  # Proper passthrough step
             ])
         elif self.scaler_type == "robust":
             self.scaler_pipeline = Pipeline([
                 ('scaler', RobustScaler(copy=self.copy)),
-                ('dummy', None)  # Placeholder for model
+                ('passthrough', 'passthrough')  # Proper passthrough step
             ])
         elif self.scaler_type == "minmax":
             self.scaler_pipeline = Pipeline([
                 ('scaler', MinMaxScaler(copy=self.copy)),
-                ('dummy', None)  # Placeholder for model
+                ('passthrough', 'passthrough')  # Proper passthrough step
             ])
         else:
             raise ValueError(f"Unknown scaler type: {self.scaler_type}")

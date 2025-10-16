@@ -279,7 +279,7 @@ class NEffImprovements:
                 from sklearn.pipeline import Pipeline
                 scaler_pipeline = Pipeline([
                     ('scaler', StandardScaler()),
-                    ('dummy', None)  # Placeholder
+                    ('passthrough', 'passthrough')  # Proper passthrough step
                 ])
                 returns_scaled = scaler_pipeline.named_steps['scaler'].fit_transform(date_returns.values.reshape(-1, 1))
                 
