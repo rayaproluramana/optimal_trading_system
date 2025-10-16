@@ -164,17 +164,17 @@ class TestDataIntegrity(unittest.TestCase):
         self.y = pd.Series(self.X['feature1'] * 0.5 + np.random.randn(100) * 0.1)
     
     def test_no_data_leakage_in_cv(self):
-        """Test that CV prevents data leakage."""
-        from sklearn.model_selection import TimeSeriesSplit
+        """Test that CV prevents data leakage using PurgedCVTrainer."""
+        from core_functionality.purged_cv_utility import PurgedCVTrainer, PurgedGroupTimeSeriesSplit
         
-        # Create time series split
-        tscv = TimeSeriesSplit(n_splits=3)
+        # Create purged time series split
+        cv_splitter = PurgedGroupTimeSeriesSplit(n_splits=3, embargo_days=1)
         
         # Track which data is used in training vs testing
         train_indices = []
         test_indices = []
         
-        for train_idx, test_idx in tscv.split(self.X):
+        for train_idx, test_idx in cv_splitter.split(self.X, self.y, self.dates):
             train_indices.extend(train_idx)
             test_indices.extend(test_idx)
         
@@ -183,7 +183,7 @@ class TestDataIntegrity(unittest.TestCase):
         self.assertEqual(len(overlap), 0, "CV train/test overlap detected")
         
         # Check that test indices come after train indices
-        for train_idx, test_idx in tscv.split(self.X):
+        for train_idx, test_idx in cv_splitter.split(self.X, self.y, self.dates):
             self.assertGreater(min(test_idx), max(train_idx), "Test data comes before train data")
     
     def test_pipeline_prevents_leakage(self):
