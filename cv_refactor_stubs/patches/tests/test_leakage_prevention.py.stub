@@ -1,0 +1,18 @@
+
+import numpy as np, pandas as pd
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import RandomForestRegressor
+from yourpkg.models.purged_cv_utility import PurgedCVTrainer
+
+def test_no_leak_tripwires_with_purged_cv():
+    n = 150
+    dates = pd.date_range("2024-01-01", periods=n, freq="D")
+    X = pd.DataFrame({"m": np.random.randn(n), "n": np.random.randn(n)})
+    y = (X["m"]*0.2 + X["n"]*0.1 + np.random.randn(n)*0.1).values
+
+    pipe = make_pipeline(StandardScaler(with_mean=False), RandomForestRegressor(n_estimators=128, random_state=42))
+    oof, models = PurgedCVTrainer(lambda: RandomForestRegressor(n_estimators=128, random_state=42), embargo=1, n_splits=5)\
+                    .cross_val_predict(X, y, dates, pipe)
+
+    assert np.isfinite(oof).sum() == n

@@ -77,8 +77,14 @@ class PurgedGroupTimeSeriesSplit(BaseCrossValidator):
         # Convert groups to datetime if needed
         if hasattr(groups, 'dt'):
             groups = groups.dt.date
+        elif hasattr(groups, 'date'):
+            groups = groups.date
         else:
-            groups = pd.to_datetime(groups).dt.date
+            groups = pd.to_datetime(groups).date
+            
+        # Convert to pandas Series if it's a numpy array
+        if isinstance(groups, np.ndarray):
+            groups = pd.Series(groups)
             
         unique_groups = sorted(groups.unique())
         n_groups = len(unique_groups)

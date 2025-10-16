@@ -20,7 +20,6 @@ from datetime import datetime, timedelta
 from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import classification_report, confusion_matrix
-# REMOVED: from sklearn.model_selection import train_test_split - using PurgedCVTrainer instead
 from core_functionality.purged_cv_utility import PurgedCVTrainer, PurgedGroupTimeSeriesSplit
 import joblib
 

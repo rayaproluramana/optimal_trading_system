@@ -19,7 +19,6 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import Ridge
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
-# REMOVED: from sklearn.model_selection import TimeSeriesSplit - using PurgedCVTrainer instead
 import warnings
 
 # Import our utilities

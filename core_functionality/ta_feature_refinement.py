@@ -20,7 +20,7 @@ import numpy as np
 from typing import Dict, List, Optional, Any, Tuple
 from datetime import datetime, timedelta
 import warnings
-from sklearn.model_selection import TimeSeriesSplit
+from purged_cv_utility import PurgedCVTrainer, PurgedGroupTimeSeriesSplit
 from sklearn.metrics import mean_squared_error
 from sklearn.linear_model import Ridge
 
@@ -230,13 +230,16 @@ class TAFeatureRefinement:
         if len(feature_cols) < 2:
             return {"error": "Insufficient features"}
 
-        # Time series split for out-of-sample testing
-        tscv = TimeSeriesSplit(n_splits=3)
-
+        # Purged time series split for out-of-sample testing
+        cv_splitter = PurgedGroupTimeSeriesSplit(n_splits=3, embargo_days=1)
+        
+        # Create dates for grouping
+        dates = pd.date_range('2020-01-01', periods=len(merged), freq='D')
+        
         base_ics = []
         enhanced_ics = []
 
-        for train_idx, test_idx in tscv.split(merged):
+        for train_idx, test_idx in cv_splitter.split(merged, groups=dates):
             train_data = merged.iloc[train_idx]
             test_data = merged.iloc[test_idx]
 

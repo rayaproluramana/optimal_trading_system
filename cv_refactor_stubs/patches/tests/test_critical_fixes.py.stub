@@ -1,0 +1,19 @@
+
+import numpy as np, pandas as pd
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import Ridge
+from yourpkg.models.purged_cv_utility import PurgedCVTrainer
+
+def test_critical_fixes_runs_with_purged_cv():
+    n = 120
+    dates = pd.date_range("2024-01-01", periods=n, freq="D")
+    X = pd.DataFrame({"a": np.random.randn(n), "b": np.random.randn(n)})
+    y = 0.3*X["a"] - 0.1*X["b"] + np.random.randn(n)*0.05
+
+    est = Ridge(alpha=1.0)
+    pipe = make_pipeline(StandardScaler(with_mean=False), est)
+
+    oof, models = PurgedCVTrainer(lambda: Ridge(alpha=1.0), embargo=1, n_splits=5)\
+                    .cross_val_predict(X, y, dates, pipe)
+    assert np.isfinite(oof).sum() == n

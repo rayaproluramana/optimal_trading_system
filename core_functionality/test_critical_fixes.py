@@ -28,6 +28,7 @@ class TestScalerPipelineFix(unittest.TestCase):
             'feature3': np.random.randn(100)
         })
         self.y = pd.Series(self.X['feature1'] * 0.5 + np.random.randn(100) * 0.1)
+        self.dates = pd.date_range('2020-01-01', periods=100, freq='D')
     
     def test_pipeline_wrapped_scaler(self):
         """Test that Pipeline-wrapped scaler works correctly."""
@@ -162,10 +163,11 @@ class TestDataIntegrity(unittest.TestCase):
         })
         
         self.y = pd.Series(self.X['feature1'] * 0.5 + np.random.randn(100) * 0.1)
+        self.dates = pd.date_range('2020-01-01', periods=100, freq='D')
     
     def test_no_data_leakage_in_cv(self):
         """Test that CV prevents data leakage using PurgedCVTrainer."""
-        from core_functionality.purged_cv_utility import PurgedCVTrainer, PurgedGroupTimeSeriesSplit
+        from purged_cv_utility import PurgedCVTrainer, PurgedGroupTimeSeriesSplit
         
         # Create purged time series split
         cv_splitter = PurgedGroupTimeSeriesSplit(n_splits=3, embargo_days=1)
