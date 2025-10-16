@@ -1,0 +1,378 @@
+{
+  "dashboard_schema": {
+    "version": "1.0",
+    "description": "Pilot Dashboard Schema for Controlled Pilot Monitoring",
+    "metadata": {
+      "created": "2024-01-15",
+      "updated": "2024-01-15",
+      "author": "Quant Team"
+    },
+    "data_sources": {
+      "metrics": {
+        "file": "artifacts/metrics.json",
+        "format": "json",
+        "update_frequency": "daily"
+      },
+      "tripwires": {
+        "file": "artifacts/tripwire.json",
+        "format": "json",
+        "update_frequency": "real-time"
+      },
+      "logs": {
+        "file": "artifacts/logs.ndjson",
+        "format": "ndjson",
+        "update_frequency": "real-time"
+      }
+    },
+    "widgets": {
+      "performance_summary": {
+        "type": "summary",
+        "title": "Performance Summary",
+        "metrics": [
+          "sharpe_ratio",
+          "information_ratio",
+          "max_drawdown",
+          "win_rate"
+        ],
+        "layout": {
+          "position": "top-left",
+          "size": "medium"
+        }
+      },
+      "risk_metrics": {
+        "type": "summary",
+        "title": "Risk Metrics",
+        "metrics": [
+          "volatility",
+          "beta",
+          "tracking_error"
+        ],
+        "layout": {
+          "position": "top-right",
+          "size": "medium"
+        }
+      },
+      "operational_status": {
+        "type": "summary",
+        "title": "Operational Status",
+        "metrics": [
+          "signal_latency",
+          "data_freshness",
+          "system_uptime"
+        ],
+        "layout": {
+          "position": "middle-left",
+          "size": "medium"
+        }
+      },
+      "tripwire_status": {
+        "type": "alert",
+        "title": "Tripwire Status",
+        "metrics": [
+          "placebo_ir",
+          "extra_lag_ir",
+          "jackknife_variance"
+        ],
+        "layout": {
+          "position": "middle-right",
+          "size": "medium"
+        }
+      },
+      "performance_trend": {
+        "type": "line_chart",
+        "title": "Performance Trend",
+        "metrics": [
+          "sharpe_ratio",
+          "information_ratio"
+        ],
+        "time_range": "30days",
+        "layout": {
+          "position": "bottom-left",
+          "size": "large"
+        }
+      },
+      "capacity_utilization": {
+        "type": "bar_chart",
+        "title": "Capacity Utilization",
+        "metrics": [
+          "capacity_utilization",
+          "turnover"
+        ],
+        "time_range": "7days",
+        "layout": {
+          "position": "bottom-right",
+          "size": "medium"
+        }
+      },
+      "cost_analysis": {
+        "type": "line_chart",
+        "title": "Cost Analysis",
+        "metrics": [
+          "transaction_costs",
+          "market_impact"
+        ],
+        "time_range": "30days",
+        "layout": {
+          "position": "bottom-center",
+          "size": "medium"
+        }
+      },
+      "system_health": {
+        "type": "gauge",
+        "title": "System Health",
+        "metrics": [
+          "system_uptime",
+          "data_quality_score"
+        ],
+        "layout": {
+          "position": "top-center",
+          "size": "small"
+        }
+      }
+    },
+    "alerts": {
+      "critical": {
+        "conditions": [
+          "sharpe_ratio < 0.5",
+          "max_drawdown > 0.15",
+          "system_uptime < 0.95",
+          "placebo_ir > 0.2",
+          "extra_lag_ir > 0.2"
+        ],
+        "actions": [
+          "send_email",
+          "send_slack",
+          "trigger_kill_switch"
+        ]
+      },
+      "warning": {
+        "conditions": [
+          "sharpe_ratio < 0.8",
+          "max_drawdown > 0.12",
+          "system_uptime < 0.99",
+          "placebo_ir > 0.1",
+          "extra_lag_ir > 0.1"
+        ],
+        "actions": [
+          "send_slack",
+          "log_alert"
+        ]
+      }
+    },
+    "filters": {
+      "time_range": [
+        "1day",
+        "7days",
+        "30days",
+        "90days"
+      ],
+      "symbols": [
+        "all",
+        "top_10",
+        "custom"
+      ],
+      "sectors": [
+        "all",
+        "technology",
+        "financials",
+        "healthcare",
+        "energy"
+      ]
+    },
+    "export_formats": [
+      "json",
+      "csv",
+      "pdf",
+      "png"
+    ]
+  },
+  "metrics_definitions": {
+    "sharpe_ratio": {
+      "description": "Annualized Sharpe ratio",
+      "calculation": "excess_return / volatility",
+      "unit": "ratio",
+      "target": 1.0,
+      "warning": 0.8,
+      "critical": 0.5
+    },
+    "information_ratio": {
+      "description": "Information ratio",
+      "calculation": "active_return / tracking_error",
+      "unit": "ratio",
+      "target": 0.5,
+      "warning": 0.3,
+      "critical": 0.1
+    },
+    "max_drawdown": {
+      "description": "Maximum drawdown",
+      "calculation": "peak_to_trough_decline",
+      "unit": "percentage",
+      "target": 0.10,
+      "warning": 0.12,
+      "critical": 0.15
+    },
+    "win_rate": {
+      "description": "Percentage of positive return days",
+      "calculation": "positive_days / total_days",
+      "unit": "percentage",
+      "target": 0.55,
+      "warning": 0.50,
+      "critical": 0.45
+    },
+    "volatility": {
+      "description": "Annualized volatility",
+      "calculation": "std(returns) * sqrt(252)",
+      "unit": "percentage",
+      "target_min": 0.15,
+      "target_max": 0.25,
+      "warning_min": 0.10,
+      "warning_max": 0.30
+    },
+    "beta": {
+      "description": "Beta relative to market",
+      "calculation": "cov(returns, market) / var(market)",
+      "unit": "ratio",
+      "target_min": 0.8,
+      "target_max": 1.2,
+      "warning_min": 0.5,
+      "warning_max": 1.5
+    },
+    "tracking_error": {
+      "description": "Tracking error",
+      "calculation": "std(active_returns)",
+      "unit": "percentage",
+      "target_min": 0.05,
+      "target_max": 0.15,
+      "warning_min": 0.03,
+      "warning_max": 0.20
+    },
+    "signal_latency": {
+      "description": "Signal generation latency",
+      "calculation": "time_to_signal - data_available_time",
+      "unit": "seconds",
+      "target": 300,
+      "warning": 600,
+      "critical": 1800
+    },
+    "data_freshness": {
+      "description": "Data freshness",
+      "calculation": "current_time - last_data_update",
+      "unit": "seconds",
+      "target": 3600,
+      "warning": 7200,
+      "critical": 14400
+    },
+    "system_uptime": {
+      "description": "System uptime percentage",
+      "calculation": "uptime / total_time",
+      "unit": "percentage",
+      "target": 0.995,
+      "warning": 0.99,
+      "critical": 0.95
+    },
+    "placebo_ir": {
+      "description": "Placebo information ratio",
+      "calculation": "ir(placebo_features)",
+      "unit": "ratio",
+      "target": 0.0,
+      "warning": 0.1,
+      "critical": 0.2
+    },
+    "extra_lag_ir": {
+      "description": "Extra-lag information ratio",
+      "calculation": "ir(features_with_extra_lag)",
+      "unit": "ratio",
+      "target": 0.0,
+      "warning": 0.1,
+      "critical": 0.2
+    },
+    "jackknife_variance": {
+      "description": "Jackknife variance",
+      "calculation": "var(jackknife_samples)",
+      "unit": "ratio",
+      "target": 1.0,
+      "warning": 2.0,
+      "critical": 5.0
+    },
+    "capacity_utilization": {
+      "description": "Capacity utilization",
+      "calculation": "actual_participation / adv",
+      "unit": "percentage",
+      "target_min": 0.025,
+      "target_max": 0.05,
+      "warning_min": 0.01,
+      "warning_max": 0.10
+    },
+    "turnover": {
+      "description": "Portfolio turnover",
+      "calculation": "annualized_turnover",
+      "unit": "percentage",
+      "target_min": 0.50,
+      "target_max": 2.00,
+      "warning_min": 0.25,
+      "warning_max": 3.00
+    },
+    "transaction_costs": {
+      "description": "Transaction costs",
+      "calculation": "total_costs / total_volume",
+      "unit": "basis_points",
+      "target": 20,
+      "warning": 30,
+      "critical": 50
+    },
+    "market_impact": {
+      "description": "Market impact",
+      "calculation": "price_impact / execution_price",
+      "unit": "basis_points",
+      "target": 10,
+      "warning": 15,
+      "critical": 25
+    },
+    "data_quality_score": {
+      "description": "Data quality score",
+      "calculation": "composite_quality_metric",
+      "unit": "percentage",
+      "target": 0.95,
+      "warning": 0.90,
+      "critical": 0.85
+    }
+  },
+  "visualization_config": {
+    "colors": {
+      "primary": "#1f77b4",
+      "secondary": "#ff7f0e",
+      "success": "#2ca02c",
+      "warning": "#d62728",
+      "critical": "#9467bd"
+    },
+    "thresholds": {
+      "success_color": "#2ca02c",
+      "warning_color": "#d62728",
+      "critical_color": "#9467bd"
+    },
+    "charts": {
+      "line_chart": {
+        "height": 300,
+        "width": 600,
+        "show_grid": true,
+        "show_legend": true
+      },
+      "bar_chart": {
+        "height": 300,
+        "width": 400,
+        "show_grid": true,
+        "show_legend": true
+      },
+      "gauge": {
+        "height": 200,
+        "width": 200,
+        "show_thresholds": true
+      },
+      "summary": {
+        "height": 150,
+        "width": 300,
+        "show_trend": true
+      }
+    }
+  }
+}
