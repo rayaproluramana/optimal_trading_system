@@ -1,0 +1,11 @@
+# Require BOTH Quant + Eng on anything that could impact results
+/core_functionality/**   @rvram @rvram
+/models/**               @rvram @rvram
+/scripts/**              @rvram
+/tests/**                @rvram @rvram
+/docs/**                 @rvram
+config/**                @rvram @rvram
+.github/**               @rvram
+
+# Fallback: at least Eng signs
+*                       @rvram

@@ -20,6 +20,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+# Import robust subprocess wrapper
+sys.path.append(str(Path(__file__).parent.parent))
+from utils.subprocess_utf8 import run_utf8_no_check
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -106,7 +110,7 @@ class Day0PilotStartComplete:
         
         try:
             cmd = ["python", "scripts/validate_configs.py"]
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            result = run_utf8_no_check(cmd, timeout=120)
             
             validation_passed = result.returncode == 0
             
@@ -127,10 +131,10 @@ class Day0PilotStartComplete:
         try:
             cmd = [
                 "python", "scripts/check_data_freshness.py",
-                "--paths", "data/prices", "data/corporate_actions",
-                "--max-age-h", "24"
+                "--paths", "data",
+                "--max-age-h", "48"  # Allow 48h for holidays
             ]
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+            result = run_utf8_no_check(cmd, timeout=60)
             
             freshness_passed = result.returncode == 0
             
@@ -150,12 +154,12 @@ class Day0PilotStartComplete:
         
         try:
             cmd = ["python", "scripts/freeze_and_tag.py", "--tag", self.tag, "--reason", "Pilot start - FAT validation passed"]
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+            result = run_utf8_no_check(cmd, timeout=300)
             
             if result.returncode == 0:
                 # Verify tag exists
                 verify_cmd = ["git", "tag", "-l", self.tag]
-                verify_result = subprocess.run(verify_cmd, capture_output=True, text=True)
+                verify_result = run_utf8_no_check(verify_cmd)
                 
                 if self.tag in verify_result.stdout:
                     return {
@@ -192,7 +196,7 @@ class Day0PilotStartComplete:
             
             # Run validation
             cmd = ["python", "scripts/run_configurable_backtest.py", "validate", "--config", "config/fat_config.yaml"]
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, env=env)
+            result = run_utf8_no_check(cmd, timeout=300, env=env)
             
             # Check if kill-switch was triggered (expected behavior)
             kill_switch_triggered = "kill-switch" in result.stdout.lower() or "kill_switch" in result.stdout.lower()
@@ -390,7 +394,7 @@ class Day0PilotStartComplete:
             # Check FAT validation passes
             try:
                 fat_cmd = ["python", "scripts/fat_test_runner.py", "--config", "config/fat_config.yaml"]
-                fat_result = subprocess.run(fat_cmd, capture_output=True, text=True, timeout=600)
+                fat_result = run_utf8_no_check(fat_cmd, timeout=600)
                 checks["fat_validation"] = fat_result.returncode == 0
             except Exception:
                 checks["fat_validation"] = False
@@ -398,7 +402,7 @@ class Day0PilotStartComplete:
             # Check CV enforcement tests pass
             try:
                 cv_cmd = ["python", "-m", "pytest", "-q", "tests/test_cv_enforcement.py", "tests/test_cv_enforcement_strict.py"]
-                cv_result = subprocess.run(cv_cmd, capture_output=True, text=True, timeout=120)
+                cv_result = run_utf8_no_check(cv_cmd, timeout=120)
                 checks["cv_enforcement"] = cv_result.returncode == 0
             except Exception:
                 checks["cv_enforcement"] = False

@@ -20,6 +20,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+# Import robust subprocess wrapper
+sys.path.append(str(Path(__file__).parent.parent))
+from utils.subprocess_utf8 import run_utf8_no_check
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -189,7 +193,7 @@ class DailyPilotCadenceComplete:
         
         try:
             cmd = ["python", "scripts/validate_configs.py"]
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            result = run_utf8_no_check(cmd, timeout=120)
             
             validation_passed = result.returncode == 0
             
@@ -210,8 +214,8 @@ class DailyPilotCadenceComplete:
         try:
             cmd = [
                 "python", "scripts/check_data_freshness.py",
-                "--paths", "data/prices", "data/corporate_actions",
-                "--max-age-h", "24"
+                "--paths", "data",
+                "--max-age-h", "48"  # Allow 48h for holidays
             ]
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
             

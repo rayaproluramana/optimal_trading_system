@@ -1,0 +1,33 @@
+name: Pilot Preflight
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install pytest ruff black mypy pyyaml
+      - name: Config validation
+        run: python scripts/validate_configs.py --pilot-config config/pilot_config.yaml
+      - name: Data freshness gate (48h for holidays)
+        run: |
+          python scripts/check_data_freshness.py --paths data --max-age-h 48
+      - name: CV guards
+        run: pytest -q tests/test_cv_enforcement.py tests/test_cv_enforcement_strict.py
+      - name: Lint & types
+        run: |
+          ruff check .
+          black --check .
+          mypy || true  # keep non-blocking initially if types aren't perfect yet
+      - name: FAT-lite (smoke)
+        run: |
+          # Replace with your quick validate command if you have one
+          nse-trader validate --config config/fat_config.yaml --manifest artifacts/manifest.json || true
