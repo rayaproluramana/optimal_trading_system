@@ -1,0 +1,381 @@
+# Pilot KPI Thresholds and SLOs
+# =============================
+
+## Pilot SLOs (Service Level Objectives)
+
+### Primary SLOs
+
+#### 1. Run Success Rate
+- **Target**: ≥ 99%
+- **Measurement**: Successful runs / Total runs
+- **Alert Threshold**: < 99%
+- **Critical Threshold**: < 95%
+
+#### 2. Tripwires
+- **Target**: 0 violations
+- **Measurement**: Placebo IR ≈ 0, Extra-lag IR → 0, Jackknife variance bounded
+- **Alert Threshold**: Any violation
+- **Critical Threshold**: Multiple violations
+
+#### 3. Offset Variability
+- **Target**: Sharpe IQR ≤ 0.25 × median Sharpe
+- **Measurement**: Interquartile range of Sharpe ratios across rolling offsets
+- **Alert Threshold**: IQR > 0.25 × median
+- **Critical Threshold**: IQR > 0.5 × median
+
+#### 4. Win-rate Variability
+- **Target**: IQR ≤ 5 percentage points
+- **Measurement**: Interquartile range of win rates across rolling offsets
+- **Alert Threshold**: IQR > 5pp
+- **Critical Threshold**: IQR > 10pp
+
+#### 5. Cost Monotonicity
+- **Target**: Strictly ordered (2×cost ≤ 1×cost ≤ 0.5×cost PnL)
+- **Measurement**: PnL ordering across cost multipliers
+- **Alert Threshold**: Any violation
+- **Critical Threshold**: Multiple violations
+
+#### 6. Capacity
+- **Target**: Breakeven ≥ 2.5% ADV (Tier-1 sleeve)
+- **Measurement**: Breakeven capacity from capacity curve
+- **Alert Threshold**: < 2.5% ADV
+- **Critical Threshold**: < 1% ADV
+
+#### 7. OOS Performance
+- **Target**: OOS Sharpe ≥ 60% of IS Sharpe
+- **Measurement**: Holdout Sharpe / In-sample Sharpe
+- **Alert Threshold**: < 60%
+- **Critical Threshold**: < 40%
+
+#### 8. IR Sign Consistency
+- **Target**: Same sign for IR
+- **Measurement**: Sign consistency between IS and OOS IR
+- **Alert Threshold**: Sign mismatch
+- **Critical Threshold**: Multiple sign mismatches
+
+#### 9. Signal Latency
+- **Target**: Within budget
+- **Measurement**: Time from data availability to signal generation
+- **Alert Threshold**: > Budget
+- **Critical Threshold**: > 2× Budget
+
+## KPI Thresholds Configuration
+
+```yaml
+# config/pilot_kpi_thresholds.yaml
+pilot_slos:
+  run_success_rate:
+    target: 0.99
+    alert: 0.99
+    critical: 0.95
+  
+  tripwires:
+    target: 0
+    alert: 1
+    critical: 3
+  
+  offset_variability:
+    sharpe_iqr:
+      target: 0.25
+      alert: 0.25
+      critical: 0.5
+    win_rate_iqr:
+      target: 0.05
+      alert: 0.05
+      critical: 0.10
+  
+  cost_monotonicity:
+    target: 0
+    alert: 1
+    critical: 2
+  
+  capacity:
+    target: 0.025
+    alert: 0.025
+    critical: 0.01
+  
+  oos_performance:
+    sharpe_retention:
+      target: 0.60
+      alert: 0.60
+      critical: 0.40
+    ir_sign_consistency:
+      target: 1
+      alert: 0
+      critical: 0
+  
+  signal_latency:
+    target: 300  # seconds
+    alert: 300
+    critical: 600
+
+performance_metrics:
+  sharpe_ratio:
+    target: 1.0
+    warning: 0.8
+    critical: 0.5
+  
+  information_ratio:
+    target: 0.5
+    warning: 0.3
+    critical: 0.1
+  
+  max_drawdown:
+    target: 0.10
+    warning: 0.12
+    critical: 0.15
+  
+  win_rate:
+    target: 0.55
+    warning: 0.50
+    critical: 0.45
+
+risk_metrics:
+  volatility:
+    target_min: 0.15
+    target_max: 0.25
+    warning_min: 0.10
+    warning_max: 0.30
+    critical_min: 0.05
+    critical_max: 0.40
+  
+  beta:
+    target_min: 0.8
+    target_max: 1.2
+    warning_min: 0.5
+    warning_max: 1.5
+    critical_min: 0.3
+    critical_max: 2.0
+  
+  tracking_error:
+    target_min: 0.05
+    target_max: 0.15
+    warning_min: 0.03
+    warning_max: 0.20
+    critical_min: 0.01
+    critical_max: 0.25
+
+operational_metrics:
+  signal_latency:
+    target: 300
+    warning: 600
+    critical: 1800
+  
+  data_freshness:
+    target: 3600
+    warning: 7200
+    critical: 14400
+  
+  system_uptime:
+    target: 0.995
+    warning: 0.99
+    critical: 0.95
+
+tripwires:
+  placebo_ir:
+    target: 0.0
+    warning: 0.1
+    critical: 0.2
+  
+  extra_lag_ir:
+    target: 0.0
+    warning: 0.1
+    critical: 0.2
+  
+  jackknife_variance:
+    target: 1.0
+    warning: 2.0
+    critical: 5.0
+
+capacity_metrics:
+  capacity_utilization:
+    target_min: 0.025
+    target_max: 0.05
+    warning_min: 0.01
+    warning_max: 0.10
+    critical_min: 0.005
+    critical_max: 0.15
+  
+  turnover:
+    target_min: 0.50
+    target_max: 2.00
+    warning_min: 0.25
+    warning_max: 3.00
+    critical_min: 0.10
+    critical_max: 5.00
+
+cost_metrics:
+  transaction_costs:
+    target: 20
+    warning: 30
+    critical: 50
+  
+  market_impact:
+    target: 10
+    warning: 15
+    critical: 25
+
+data_quality:
+  missing_data_rate:
+    target: 0.01
+    warning: 0.03
+    critical: 0.05
+  
+  data_quality_score:
+    target: 0.95
+    warning: 0.90
+    critical: 0.85
+```
+
+## Alerting Rules
+
+### Critical Alerts (Immediate Response)
+- Run success rate < 95%
+- Tripwire violations > 2
+- Offset variability > critical thresholds
+- Cost monotonicity violations > 1
+- Capacity < 1% ADV
+- OOS performance < 40%
+- Signal latency > 2× budget
+- System uptime < 95%
+
+### Warning Alerts (Response within 1 hour)
+- Run success rate < 99%
+- Tripwire violations > 0
+- Offset variability > warning thresholds
+- Cost monotonicity violations > 0
+- Capacity < 2.5% ADV
+- OOS performance < 60%
+- Signal latency > budget
+- System uptime < 99%
+
+### Info Alerts (Response within 4 hours)
+- Performance metrics outside target ranges
+- Risk metrics outside target ranges
+- Operational metrics outside target ranges
+- Data quality issues
+
+## SLO Monitoring
+
+### Daily SLO Checks
+```bash
+# Check run success rate
+python scripts/check_slo.py --slo run_success_rate --period 1day
+
+# Check tripwires
+python scripts/check_slo.py --slo tripwires --period 1day
+
+# Check offset variability
+python scripts/check_slo.py --slo offset_variability --period 1day
+
+# Check cost monotonicity
+python scripts/check_slo.py --slo cost_monotonicity --period 1day
+
+# Check capacity
+python scripts/check_slo.py --slo capacity --period 1day
+
+# Check OOS performance
+python scripts/check_slo.py --slo oos_performance --period 1day
+
+# Check signal latency
+python scripts/check_slo.py --slo signal_latency --period 1day
+```
+
+### Weekly SLO Summary
+```bash
+# Generate weekly SLO report
+python scripts/generate_slo_report.py --period 7days --format json
+```
+
+### Monthly SLO Assessment
+```bash
+# Generate monthly SLO assessment
+python scripts/generate_slo_report.py --period 30days --format pdf
+```
+
+## SLO Reporting
+
+### Daily SLO Report Template
+```markdown
+# Daily SLO Report - YYYY-MM-DD
+
+## SLO Status Summary
+| SLO | Target | Actual | Status | Trend |
+|-----|--------|--------|--------|-------|
+| Run Success Rate | ≥99% | XX% | ✅/⚠️/❌ | ↗️/↘️/→ |
+| Tripwires | 0 | X | ✅/⚠️/❌ | ↗️/↘️/→ |
+| Offset Variability | ≤0.25× | X.XX | ✅/⚠️/❌ | ↗️/↘️/→ |
+| Cost Monotonicity | 0 | X | ✅/⚠️/❌ | ↗️/↘️/→ |
+| Capacity | ≥2.5% | X.X% | ✅/⚠️/❌ | ↗️/↘️/→ |
+| OOS Performance | ≥60% | XX% | ✅/⚠️/❌ | ↗️/↘️/→ |
+| Signal Latency | ≤Budget | Xs | ✅/⚠️/❌ | ↗️/↘️/→ |
+
+## SLO Violations
+- [List any violations]
+
+## Actions Required
+- [List actions needed]
+
+## Sign-off
+SLO Manager: [Name]
+```
+
+## SLO Escalation Matrix
+
+| SLO Violation | Response Time | Escalation | Approval Required |
+|---------------|---------------|------------|-------------------|
+| Critical | Immediate | C-level | CEO/CTO |
+| Warning | 1 hour | VP-level | VP Engineering |
+| Info | 4 hours | Director | Director |
+
+## SLO Improvement Process
+
+### Weekly SLO Review
+1. Review SLO performance
+2. Identify trends and patterns
+3. Assess improvement opportunities
+4. Plan corrective actions
+5. Update SLO targets if needed
+
+### Monthly SLO Assessment
+1. Comprehensive SLO analysis
+2. Benchmark against industry standards
+3. Evaluate SLO target appropriateness
+4. Plan SLO improvements
+5. Update SLO configuration
+
+### Quarterly SLO Planning
+1. Review SLO strategy
+2. Set new SLO targets
+3. Plan SLO infrastructure improvements
+4. Allocate resources for SLO improvements
+5. Update SLO governance
+
+## SLO Success Criteria
+
+### Pilot Success Criteria
+- All SLOs meet target thresholds
+- No critical SLO violations
+- Warning SLO violations < 5% of days
+- SLO trends stable or improving
+
+### Production Success Criteria
+- All SLOs consistently meet targets
+- No critical SLO violations
+- Warning SLO violations < 1% of days
+- SLO trends improving
+- SLO targets updated quarterly
+
+## Sign-off
+
+**SLO Manager**: _________________ Date: _________
+
+**Quant Lead**: _________________ Date: _________
+
+**Engineering Lead**: _________________ Date: _________
+
+**Risk Manager**: _________________ Date: _________
+
+---
+
+*This configuration ensures comprehensive SLO monitoring and management throughout the pilot phase.*
