@@ -1,0 +1,20 @@
+# FX Rates Configuration
+# Base currency rates for capacity analysis
+
+rates:
+  USD: 1.0      # Base currency
+  INR: 0.012    # 1 INR = 0.012 USD
+  EUR: 1.10     # 1 EUR = 1.10 USD
+  GBP: 1.25     # 1 GBP = 1.25 USD
+  JPY: 0.0067   # 1 JPY = 0.0067 USD
+  CNY: 0.14     # 1 CNY = 0.14 USD
+  CAD: 0.74     # 1 CAD = 0.74 USD
+  AUD: 0.67     # 1 AUD = 0.67 USD
+  CHF: 1.12     # 1 CHF = 1.12 USD
+  
+# Last updated: 2025-09-26
+# Source: Placeholder rates for testing
+
+
+
+

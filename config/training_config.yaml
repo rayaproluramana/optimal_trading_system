@@ -1,0 +1,136 @@
+# Training Configuration v1.5
+# Centralized configuration for all training scripts
+
+# Model Training Parameters
+training:
+  # Cross-validation settings
+  cv_folds: 3
+  test_size: 0.2
+  random_state: 42
+  
+  # Ensemble settings
+  max_models: 20
+  ensemble_depth: 5
+  meta_learning_enabled: true
+  
+  # Feature engineering
+  min_samples_for_training: 100
+  lookback_window_days: 200
+  feature_selection_threshold: 0.001
+  
+  # Performance thresholds
+  min_model_score: 0.55
+  max_training_time_minutes: 30
+  early_stopping_patience: 10
+
+# Data Processing Parameters  
+data:
+  # Date sampling options
+  sampling_modes:
+    daily: 1
+    weekly: 7 
+    bi_weekly: 14
+    monthly: 21
+  
+  # Data validation
+  min_price_history_days: 60
+  max_missing_data_pct: 0.1
+  outlier_detection_threshold: 3.0
+  
+  # Numeric validation defaults
+  default_rsi: 50.0
+  default_adx: 20.0
+  default_atr: 1.0
+  default_macd: 0.0
+
+# Risk Management Parameters
+risk:
+  # Position sizing
+  max_position_size_pct: 5.0
+  min_position_size_pct: 0.5
+  
+  # Stop losses and targets
+  default_stop_loss_pct: -2.0
+  default_take_profit_pct: 4.0
+  max_drawdown_pct: 10.0
+  
+  # Confidence thresholds
+  min_confidence_threshold: 0.6
+  regime_threshold: 0.78
+  shock_risk_threshold: 0.15
+
+# Logging and Monitoring
+monitoring:
+  log_level: INFO
+  log_format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  log_to_file: true
+  log_directory: "artifacts/logs"
+  
+  # Performance monitoring
+  track_training_metrics: true
+  save_feature_importance: true
+  enable_model_validation: true
+
+# File Paths and Storage
+storage:
+  # Model storage
+  models_directory: "artifacts/models"
+  results_directory: "artifacts/training_results" 
+  cache_directory: "artifacts/cache"
+  
+  # Training outputs
+  save_training_data: false
+  save_feature_matrices: false
+  compress_outputs: true
+
+# Batch Processing
+batch:
+  # Parallel processing
+  max_workers: 4
+  batch_size: 25
+  retry_attempts: 2
+  retry_backoff_seconds: 2
+  
+  # Progress tracking
+  progress_checkpoint_interval: 10
+  save_intermediate_results: true
+
+# Model Hyperparameters
+models:
+  random_forest:
+    n_estimators: 100
+    max_depth: 10
+    min_samples_split: 5
+    random_state: 42
+  
+  xgboost:
+    n_estimators: 100
+    max_depth: 6
+    learning_rate: 0.1
+    random_state: 42
+  
+  neural_network:
+    hidden_layers: [64, 32]
+    dropout_rate: 0.2
+    learning_rate: 0.001
+    epochs: 50
+    
+# Environment-specific overrides
+environments:
+  development:
+    training:
+      cv_folds: 2
+      max_models: 5
+    batch:
+      max_workers: 2
+      batch_size: 5
+  
+  production:
+    training:
+      cv_folds: 5
+      max_models: 25
+    monitoring:
+      log_level: WARNING
+    batch:
+      max_workers: 8
+      batch_size: 50

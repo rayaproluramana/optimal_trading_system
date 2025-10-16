@@ -1,0 +1,53 @@
+{
+  "additional": {
+    "end_date": "2023-12-31",
+    "run_type": "backtest",
+    "start_date": "2023-01-01",
+    "symbols": [
+      "AAPL",
+      "MSFT",
+      "GOOGL"
+    ]
+  },
+  "config": {
+    "hash": "a34e9de2cec474bfbc34e6762e8e023eaceac5f47d6fefe2da883d75e5eb31a7"
+  },
+  "data": {
+    "hash": "8090a8016a5fc99a53a3c78578b04dec33d3d6140a623120802744e2b17d660e",
+    "paths": [
+      "data/prices.parquet",
+      "data/returns.parquet"
+    ]
+  },
+  "dependencies": {
+    "pip_freeze": "annotated-types==0.7.0\nanyio==4.11.0\nbeautifulsoup4==4.14.2\nblack==25.9.0\nbuild==1.3.0\ncatboost==1.2.8\ncertifi==2025.8.3\ncffi==2.0.0\ncharset-normalizer==3.4.3\nclarabel==0.11.1\nclick==8.3.0\ncloudpickle==3.1.1\ncolorama==0.4.6\ncontourpy==1.3.3\ncryptography==46.0.1\ncurl_cffi==0.13.0\ncvxpy==1.7.3\ncycler==0.12.1\nCython==3.1.4\nfastapi==0.118.0\nfonttools==4.60.0\nfrozendict==2.4.6\ngitdb==4.0.12\nGitPython==3.1.45\ngraphviz==0.21\ngreenlet==3.2.4\nh11==0.16.0\nhmmlearn==0.3.3\nidna==3.10\niniconfig==2.1.0\nJinja2==3.1.6\njoblib==1.5.2\nkiwisolver==1.4.9\nlightgbm==4.6.0\nllvmlite==0.45.0\nlxml==6.0.2\nMarkupSafe==3.0.3\nmatplotlib==3.10.6\nmultitasking==0.0.12\nmypy_extensions==1.1.0\nmysql-connector-python==9.4.0\nnarwhals==2.6.0\nnumba==0.62.1\nnumpy==2.3.3\nosqp==1.0.4\npackaging==25.0\npandas==2.3.2\npandas-datareader==0.10.0\npathspec==0.12.1\npatsy==1.0.1\npeewee==3.18.2\npillow==11.3.0\nplatformdirs==4.4.0\nplotly==6.3.0\npluggy==1.6.0\nprometheus_client==0.23.1\nprotobuf==6.32.1\npsutil==7.1.0\npyarrow==21.0.0\npycparser==2.23\npydantic==2.11.9\npydantic_core==2.33.2\nPygments==2.19.2\nPyMySQL==1.1.2\npyparsing==3.2.5\npyproject_hooks==1.2.0\npytest==8.4.2\npython-dateutil==2.9.0.post0\npython-pptx==1.0.2\npytokens==0.1.10\npytz==2025.2\nPyYAML==6.0.3\nreportlab==4.4.4\nrequests==2.32.5\nscikit-learn==1.7.2\nscipy==1.16.2\nscs==3.2.8\nseaborn==0.13.2\nshap==0.48.0\nsix==1.17.0\nslicer==0.0.8\nsmmap==5.0.2\nsniffio==1.3.1\nsoupsieve==2.8\nSQLAlchemy==2.0.43\nstarlette==0.48.0\nstatsmodels==0.14.5\nTA-Lib==0.6.7\nthreadpoolctl==3.6.0\ntqdm==4.67.1\ntyping-inspection==0.4.1\ntyping_extensions==4.15.0\ntzdata==2025.2\nurllib3==2.5.0\nuvicorn==0.37.0\nwebsockets==15.0.1\nxgboost==3.0.5\nxlsxwriter==3.2.9\nyfinance==0.2.66"
+  },
+  "environment": {
+    "architecture": "64bit",
+    "hostname": "DESKTOP-A6G0AON",
+    "machine": "AMD64",
+    "platform": "Windows-10-10.0.26100-SP0",
+    "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+    "python_implementation": "CPython",
+    "python_version": "3.11.9",
+    "user": "rvram",
+    "working_directory": "C:\\Users\\rvram\\optimal_trading_system"
+  },
+  "git": {
+    "branch": "fatal: not a git repository (or any of the parent directories): .git",
+    "sha": "fatal: not a git repository (or any of the parent directories): .git",
+    "status": "dirty"
+  },
+  "run_id": "run_20251016_171054",
+  "seeds": {
+    "numpy": "",
+    "python": "",
+    "random": ""
+  },
+  "system": {
+    "cpu_count": 24,
+    "disk_space_gb": 759.78,
+    "memory_gb": 31.46
+  },
+  "timestamp": "2025-10-16T17:10:54.303450Z"
+}

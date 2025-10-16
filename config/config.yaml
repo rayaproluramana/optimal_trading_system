@@ -1,0 +1,187 @@
+# Canonical Configuration - Single Source of Truth
+# This file contains all operational parameters for the trading system
+# Version: 1.0.0
+# Last Updated: 2024-12-26
+
+# Cost structure by era and market microstate
+costs:
+  era:
+    2012-2016:
+      base_bps: 8
+      k: 0.10
+      description: "Pre-2016: Higher spreads, manual execution"
+    2017-2020:
+      base_bps: 6
+      k: 0.08
+      description: "2017-2020: Improved liquidity, algorithmic execution"
+    2021-:
+      base_bps: 4
+      k: 0.06
+      description: "2021+: Modern market structure, optimized execution"
+  
+  microstate_overrides:
+    BENIGN:
+      base_bps: 4
+      k: 0.05
+      description: "Low volatility, high liquidity periods"
+    NORMAL:
+      base_bps: 6
+      k: 0.10
+      description: "Standard market conditions"
+    STRESSED:
+      base_bps: 8
+      k: 0.15
+      description: "High volatility, stressed market conditions"
+
+# Risk management parameters
+risk:
+  per_name_cap: 0.05
+  cluster_cap: 0.30
+  top5_cap: 0.35
+  max_drawdown: 0.25
+  var_confidence: 0.95
+  var_horizon_days: 1
+  
+  sector_caps:
+    technology: 0.20
+    financials: 0.15
+    healthcare: 0.12
+    energy: 0.10
+    consumer: 0.18
+    industrials: 0.15
+    materials: 0.08
+    utilities: 0.05
+
+# Model tuning parameters
+tuning:
+  k_bounds:
+    SAFE: [5, 40]
+    RISK_ON: [10, 60]
+    RISK_OFF: [3, 25]
+  
+  p_threshold_delta:
+    SAFE: +0.05
+    RISK_ON: -0.03
+    RISK_OFF: +0.08
+  
+  te_targets:
+    SAFE: 0.18
+    RISK_ON: 0.22
+    RISK_OFF: 0.12
+  
+  rate_caps:
+    dK_max: 10
+    dp_max: 0.02
+    dTE_max: 0.10
+
+# Execution parameters
+execution:
+  min_confidence: 0.45
+  kelly_fraction: 0.08
+  max_pct_adv: 0.035
+  min_notional: 8000
+  min_gap_days: 3
+  min_hold_days: 2
+  
+  regime_sizing:
+    RISK_ON: 1.0
+    NEUTRAL: 0.8
+    RISK_OFF: 0.6
+  
+  slippage_model:
+    linear: 0.5
+    sqrt: 0.3
+    constant: 0.2
+
+# Backtesting parameters
+backtest:
+  start_date: "2018-01-01"
+  end_date: null  # null = today
+  initial_capital: 1000000
+  rebalance_frequency: 5  # days (weekly rebalancing)
+  
+  universe:
+    min_market_cap: 1000000000  # 1B
+    min_adv: 1000000  # 1M
+    min_price: 5.0
+    max_price: 10000.0
+  
+  costs:
+    commission_bps: 5
+    slippage_bps: 10
+    borrow_cost_bps: 50
+
+# Analytics and monitoring
+analytics:
+  freshness_thresholds:
+    critical_days: 2
+    warning_days: 4
+  
+  kpi_thresholds:
+    alpha_min: 0.05
+    sharpe_min: 0.8
+    max_dd_min: -0.25
+    calmar_min: 0.3
+  
+  alerts:
+    ir_thresholds:
+      ok: 0.30
+      warn: 0.10
+      critical: 0.05
+    
+    rolling_window: 20  # rows, not days
+
+# Workflow and promotion
+workflow:
+  walk_forward:
+    train_months: 36
+    test_months: 12
+    step_months: 3
+  
+  promotion_gates:
+    min_alpha: 0.05
+    min_sharpe: 0.8
+    max_drawdown: -0.25
+    min_trades: 200
+    min_win_rate: 0.45
+  
+  rollback_triggers:
+    alpha_below: 0.02
+    sharpe_below: 0.5
+    drawdown_exceeds: -0.30
+
+# System configuration
+system:
+  timezone: "Asia/Kolkata"
+  currency: "INR"
+  market: "NSE"
+  
+  logging:
+    level: "INFO"
+    format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    file: "logs/system.log"
+    max_size_mb: 100
+    backup_count: 5
+  
+  database:
+    analytics_path: "analytics/db/analytics.duckdb"
+    backup_retention_days: 30
+  
+  outputs:
+    base_dir: "outputs"
+    retention_days: 90
+    compression: true
+
+# Feature flags
+features:
+  enable_parity_check: true
+  enable_invariants: true
+  enable_fuzzing: true
+  enable_performance_profiling: true
+  enable_warehouse_integration: true
+  enable_promotion_gates: true
+  enable_rollback_protection: true
+
+
+
+

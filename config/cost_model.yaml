@@ -1,0 +1,74 @@
+# Cost Model Configuration
+# Bucketed costs based on ADV and time-of-day
+
+cost_model:
+  # Base configuration
+  base_cost_bps: 8.0
+  
+  # ADV buckets (in USD)
+  adv_buckets:
+    - name: "micro"
+      min_adv: 0
+      max_adv: 1000000
+      cost_multiplier: 1.5
+    - name: "small"
+      min_adv: 1000000
+      max_adv: 5000000
+      cost_multiplier: 1.2
+    - name: "medium"
+      min_adv: 5000000
+      max_adv: 20000000
+      cost_multiplier: 1.0
+    - name: "large"
+      min_adv: 20000000
+      max_adv: 100000000
+      cost_multiplier: 0.8
+    - name: "mega"
+      min_adv: 100000000
+      max_adv: 999999999999
+      cost_multiplier: 0.6
+
+  # Time-of-day buckets
+  time_buckets:
+    - name: "open"
+      start_time: "09:15"
+      end_time: "10:15"
+      cost_multiplier: 1.3
+    - name: "mid"
+      start_time: "10:15"
+      end_time: "15:15"
+      cost_multiplier: 1.0
+    - name: "close"
+      start_time: "15:15"
+      end_time: "15:30"
+      cost_multiplier: 1.2
+
+  # Market impact model
+  market_impact:
+    # Linear impact model: impact = alpha * sqrt(size/adv) * volatility
+    alpha: 0.5
+    volatility_factor: 1.0
+    
+  # Spread model
+  spread_model:
+    # Bid-ask spread as percentage of mid price
+    base_spread_bps: 5.0
+    volatility_multiplier: 2.0
+    
+  # Turnover calculation
+  turnover:
+    method: "sum_abs_delta_weight"
+    target_ge: 0.15
+    
+  # Weekly refit configuration
+  weekly_refit:
+    enabled: true
+    lookback_days: 30
+    min_observations: 10
+    
+  # Cost validation
+  validation:
+    max_cost_bps: 50.0
+    min_cost_bps: 1.0
+    outlier_threshold: 3.0  # standard deviations
+

@@ -1,0 +1,98 @@
+# Trading System Configuration
+# This file contains all tunable parameters for the trading system
+
+# Risk & Execution Guardrails
+risk:
+  max_position_pct_adv: 0.05          # 5% of ADV
+  max_single_name_notional: 1000000   # 1M per name
+  max_daily_turnover: 0.8             # 80% max turnover
+  circuit_breaker_dd_multiplier: 3.0  # 3σ DD threshold
+  circuit_breaker_slippage_bps: 50    # 50bps slippage threshold
+  min_price: 1.0                      # Min price filter
+  min_adv: 1000000                    # Min ADV filter
+
+# Sample Size Policy for Production Validation
+sample_size_policy:
+  min_equity_days: 20                 # Minimum equity series length
+  min_trades_total: 100               # Minimum total trades
+  min_days_with_trades: 10            # Minimum days with trades
+
+# Sharpe Calculation
+sharpe:
+  winsor_p_low: 0.01                  # 1% winsorization
+  winsor_p_high: 0.99                 # 99% winsorization
+  newey_west_lag_factor: 0.25         # len(returns)**0.25
+  high_variance_threshold: 20          # <20 obs = high variance
+  min_obs: 20                         # Min observations
+
+# Cost Model
+costs:
+  base_bps: 42                        # Base cost 42bps
+  sensitivity_range: [10, 20]          # ±10/±20 bps sensitivity
+  cost_model_version: "v1.0"           # Cost model version
+
+# Precision & Routes
+precision:
+  fallback_enabled: true               # Enable precision fallback
+  min_k_for_macro: 1                   # Min k for macro precision
+
+routes:
+  sanity_threshold_pct: 10             # 10% day-over-day change threshold
+  example_trades_per_route: 3           # 3 example trades per route
+
+# Monitoring & SLOs
+monitoring:
+  precision_drift_window: 7            # 7-day rolling window
+  precision_drift_reference: 90         # 90-day reference
+  sharpe_gap_threshold: 0.2            # 0.2 Sharpe gap threshold
+  turnover_spike_threshold: 0.5         # 50% turnover spike
+  slippage_inflation_threshold: 0.1     # 10% slippage inflation
+
+# Determinism
+determinism:
+  default_seed: 42                     # Default seed
+  enable_by_default: false              # Deterministic mode off by default
+
+# Operational
+operational:
+  save_artifacts: true                  # Save all artifacts
+  include_git_sha: true                 # Include git SHA in results
+  run_summary_json: true                # Output run summary JSON
+
+# Model Configuration
+model:
+  ensemble_mode: "hybrid"              # Default ensemble mode
+  horizon_days: 3                      # Default horizon
+  use_cost_gating: true                # Enable cost gating
+  use_uncertainty_filters: true        # Enable uncertainty filters
+
+# Uncertainty Gate Configuration
+uncertainty:
+  gate_threshold: 1e-3                 # Dispersion threshold for uncertainty gate
+  reduce_factor: 0.3                   # Factor to reduce K when uncertainty detected
+  min_k: 2                             # Minimum K to maintain (never zero out)
+  enable_rank_fallback: true            # Enable rank-z scores when dispersion is extremely low
+
+# Calibration Configuration
+calibration:
+  min_disp_for_iso: 1e-4               # Skip isotonic when dispersion is too low
+  enable_isotonic: true                # Enable isotonic calibration
+  enable_platt: false                  # Disable Platt scaling by default
+
+# Fallback Configuration
+fallbacks:
+  enable_baseline_when_k0: true        # Enable baseline when K=0
+  baseline: "momentum_then_equalweight" # Baseline strategy
+
+# Data Configuration
+data:
+  min_history_days: 5                  # Minimum history required (lowered from 20)
+  min_train_samples: 10                # Minimum training samples
+  embargo_days: 2                       # Embargo period
+  max_training_days: 120               # Maximum training window
+
+# Logging Configuration
+logging:
+  level: "INFO"                        # Logging level
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/trading_system.log"      # Log file path

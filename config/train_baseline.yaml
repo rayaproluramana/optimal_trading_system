@@ -1,0 +1,116 @@
+# Training / evaluation configuration - BASELINE
+data:
+  parquet_path: data/prices_combined.parquet
+  min_symbol_rows: 60
+  required_cols: [symbol, date, open, high, low, close, volume]
+
+labels:
+  horizon_bars: 1        # next-day close->close (1-bar ahead)
+  scale_bps: true
+  winsorize_sigma: 4.0   # cross-sectional winsorization per day
+
+features:
+  version: "baseline-1.0"
+  list:
+    # baseline features only
+    - sma_20
+    - rsi_14
+  # simple, leakage-safe technicals; add your own registry features too
+  use_basic_ta: true
+  neutralize_by: [beta, sector, size]   # if available in your pipeline
+  zscore_by_day: true                   # cross-sectional
+
+models:
+  # choose what to run today; you can toggle later
+  use: [linreg, ridge_1e2]
+  # columns to treat as categorical (kept as integers; not z-scored)
+  categoricals: [dow, sector_id]
+  # keep off until we implement sequence windows/later phase
+  sequence_models: false
+
+hyperparams:
+  lgbm:
+    n_estimators: 2000
+    learning_rate: 0.05
+    num_leaves: 63
+    subsample: 0.8
+    colsample_bytree: 0.8
+    device_type: cpu  # or 'gpu' if available
+    early_stopping_rounds: 200
+    metric: rmse
+  xgb:
+    n_estimators: 2000
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    tree_method: hist  # or 'gpu_hist' if GPU available
+    early_stopping_rounds: 200
+    eval_metric: rmse
+  cat:
+    iterations: 2000
+    depth: 6
+    learning_rate: 0.06
+    loss_function: RMSE
+    random_seed: 42
+    l2_leaf_reg: 3.0
+    verbose: false
+    task_type: CPU  # or 'GPU' if available
+    od_type: Iter
+    od_wait: 100
+  mlp:
+    hidden_layer_sizes: [128, 64]
+    activation: relu
+    alpha: 0.0005
+    max_iter: 300
+    early_stopping: true
+  svr_small:
+    C: 2.0
+    gamma: scale
+    max_train_rows: 200000  # subsample with time-decay if larger
+
+cv:
+  n_splits: 7
+  purge_days: 5
+  embargo_days: 5
+  holdout_months: 3         # final untouched period at end
+  parallel_folds: 2         # run up to 2 folds in parallel
+
+decay:
+  half_life_trading_days: 180
+  min_weight: 0.25
+
+cost_model:
+  # will be used by engine/run_backtest
+  variable: true
+  # these are "hints" for the engine config; adjust to your venue
+  base_spread_bps: 10
+  slip_mult: 1.0
+
+gates:
+  nw_ir_net_min: 0.0
+  ic_min: 0.01
+  cost_ir_abs_max: 0.25
+  beta_gross_min: 0.95
+  beta_gross_max: 1.05
+  beta_cost_min: -1.05
+  beta_cost_max: -0.95
+  bucket_ir_nonneg: true
+
+ensemble:
+  top_k: 5
+  max_weight_per_model: 0.5
+  correlation_penalty: 0.2
+  shrink_to_offline: 0.15   # weight shrink toward offline weights
+  learning_rate: 0.05       # online adaptation step (for later)
+
+runtime:
+  retrain_cadence_days: 30
+  artifact_root: models/registry
+  model_family: unified_prod
+  cache_dir: data/cache
+  features_cache: true
+  persist_fold_artifacts: true
+  resume: true
+  n_jobs: 4
+  use_gpu: false

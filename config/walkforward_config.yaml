@@ -1,0 +1,199 @@
+# Walk-Forward Backtest Configuration
+# Exact Live Stack Mirror
+
+# Data Configuration
+data:
+  features_dir: "data/features"
+  returns_dir: "data/returns"
+  universe_file: "config/universe_49.csv"
+  cost_model_file: "config/cost_model.yaml"
+
+# Walk-Forward Parameters
+walkforward:
+  train_period: 365  # days
+  validation_period: 60  # days
+  test_period: 60  # days
+  epoch_freeze: 60  # days
+  overlap: 0  # days overlap between slices
+
+# Signal Quality Models
+signal_quality:
+  # LambdaRank Configuration
+  lambdarank:
+    objective: "lambdarank"
+    metric: "ndcg"
+    boosting_type: "gbdt"
+    num_leaves: 31
+    min_data_in_leaf: 20
+    feature_fraction: 0.8
+    bagging_fraction: 0.8
+    bagging_freq: 1
+    learning_rate: 0.01
+    lambda_l1: 0.1
+    lambda_l2: 0.1
+    max_depth: -1
+    verbose: -1
+    n_jobs: -1
+    seed: 42
+    num_boost_round: 4000
+    early_stopping_rounds: 100
+
+  # YetiRank Configuration
+  yetirank:
+    loss_function: "YetiRankPairwise"
+    iterations: 2000
+    learning_rate: 0.03
+    depth: 6
+    l2_leaf_reg: 3
+    random_strength: 1
+    od_type: "Iter"
+    od_wait: 50
+    random_seed: 42
+    verbose: false
+
+  # Monotonic Constraints
+  monotonic_constraints:
+    distance_to_breakout: -1  # negative relationship
+    squeeze_score: 1  # positive relationship
+    shock_risk: -1  # negative relationship
+    atr_norm: -1  # negative relationship
+
+  # Regime Blender Configuration
+  regime_blender:
+    risk_on_squeeze:
+      weight: 0.3
+      features: ["squeeze_score", "distance_to_breakout"]
+    risk_on_no_squeeze:
+      weight: 0.25
+      features: ["atr_norm", "shock_risk"]
+    risk_off_squeeze:
+      weight: 0.25
+      features: ["distance_to_breakout", "atr_norm"]
+    risk_off_no_squeeze:
+      weight: 0.2
+      features: ["shock_risk", "squeeze_score"]
+
+  # Multi-Horizon Configuration
+  multi_horizon:
+    "1d":
+      weight: 0.55
+      target: "next_day_return"
+    "3d":
+      weight: 0.3
+      target: "next_3d_return"
+    "5d":
+      weight: 0.15
+      target: "next_5d_return"
+
+  # Ensemble Configuration
+  ensemble:
+    lgb_weight: 0.5
+    cb_weight: 0.5
+
+# Trading Policy Configuration
+trading_policy:
+  # Margin Filter
+  margin_filter:
+    eta: 0.5  # bps
+    min_margin: 0.0  # bps
+
+  # Selection
+  selection:
+    k_min: 6
+    k_max: 10
+    soft_k: true
+
+  # Cluster Caps
+  cluster_caps:
+    enabled: true
+    max_cluster_weight: 0.4
+
+  # Trust Region
+  trust_region:
+    enabled: true
+    rho: 0.03
+
+  # Hold Period
+  hold_period:
+    min_days: 2
+    max_days: 3
+
+  # No-Trade Band
+  no_trade_band:
+    enabled: true
+    epsilon: 0.005  # 0.5%
+
+  # Volatility Targeting
+  vol_targeting:
+    enabled: true
+    target_vol: 0.06  # 6% daily vol
+
+# Cost Model Configuration
+cost_model:
+  # Bucketed Costs
+  bucketed_costs:
+    enabled: true
+    adv_buckets: [0, 1000000, 5000000, 20000000, 100000000]  # USD
+    time_buckets: ["open", "mid", "close"]
+    base_costs: [12, 8, 10]  # bps
+
+  # Turnover Calculation
+  turnover:
+    method: "sum_abs_delta_weight"
+    target_ge: 0.15
+
+  # Weekly Refit
+  weekly_refit:
+    enabled: true
+    lookback_days: 30
+
+# Integrity Configuration
+integrity:
+  # IR Triple View
+  ir_triple_view:
+    enabled: true
+    max_divergence: 0.05  # 5%
+
+  # Unit Guards
+  unit_guards:
+    enabled: true
+    orientation_check: true
+    margin_check: true
+    cost_check: true
+
+  # Orientation Checks
+  orientation_checks:
+    min_corr_w_score: 0.0
+    min_corr_w_margin: 0.0
+
+# Success Criteria
+success_criteria:
+  median_ic: 0.03
+  decile_spread: 0.0
+  n_eff: 10.0
+  net_gross_ratio: [0.90, 0.98]
+  cost_bias: 1.0
+  cost_smape: 15.0
+  ir_nw_60d: 1.4
+  ir_nw_90d: 1.4
+  integrity_divergence: 0.05
+
+# Conservative Haircuts for Live Read-Through
+conservative_haircuts:
+  cost_model_error: 0.15  # 15% of costs
+  execution_slip: 0.0002  # 2 bps
+
+# Output Configuration
+output:
+  results_dir: "backtests/walkforward_{engine}_{start}_{end}"
+  save_slice_details: true
+  save_daily_returns: true
+  save_signals: true
+  save_trades: true
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(levelname)s - %(message)s"
+  file: "backtests/walkforward.log"
+

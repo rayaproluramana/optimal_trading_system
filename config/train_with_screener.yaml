@@ -1,0 +1,156 @@
+# Training configuration with screener features
+version: "screener-enhanced-1.1"
+
+data:
+  parquet_path: data/prices_combined.parquet
+  min_symbol_rows: 200
+  required_cols: [symbol, date, open, high, low, close, volume]
+
+labels:
+  horizon_bars: 1  # next-day close->close (1-bar ahead)
+  scale_bps: true
+  winsorize_sigma: 4.0  # cross-sectional winsorization per day
+
+features:
+  version: "screener-enhanced-1.1"
+  list:
+    # Full screener features
+    - screener_score
+    - regime_state
+    - squeeze_score
+    - base_stage
+    - consolidation_days
+    - distance_to_breakout
+    - volume_spike
+    - rs_vs_index
+    - trend_slope
+    - ma_stack_state
+    - atr_norm
+    - adx
+    - ichimoku_states
+    - keltner_position
+    - bb_position
+    - mfi
+    - cmf
+    - candle_patterns
+    - shock_risk
+
+    # Patented features (removed zero-variance: alpha_decay_surface_v1, counterfactual_explainer_v1)
+    - alpha_dna_v1
+    - regime_state_v2
+    - squeeze_score_v1
+    - shock_resilience_v1
+    - meta_learning_v1
+    - latent_regime_blender_v1
+    - portfolio_aware_predictor_v1
+
+    # Basic technical features
+    - sma_20
+    - rsi_14
+
+  use_basic_ta: true
+  neutralize_by: [beta, sector, size]
+  zscore_by_day: true
+
+models:
+  use: [ridge, lasso, elastic_net, rf, gbr, xgb, lgbm, cat, mlp]
+  categoricals: []
+  sequence_models: false
+
+hyperparams:
+  ridge:
+    alpha: 100.0
+    random_state: 42
+  lasso:
+    alpha: 0.001
+    random_state: 42
+    max_iter: 10000
+  elastic_net:
+    alpha: 0.001
+    l1_ratio: 0.3
+    random_state: 42
+    max_iter: 10000
+  rf:
+    n_estimators: 200
+    max_depth: 8
+    random_state: 42
+    n_jobs: -1
+  gbr:
+    n_estimators: 200
+    learning_rate: 0.1
+    max_depth: 6
+    random_state: 42
+  xgb:
+    n_estimators: 200
+    max_depth: 6
+    learning_rate: 0.1
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+  lgbm:
+    n_estimators: 200
+    learning_rate: 0.1
+    num_leaves: 31
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_alpha: 0.1
+    reg_lambda: 0.1
+    min_child_samples: 20
+    random_state: 42
+    verbose: -1
+  cat:
+    iterations: 200
+    depth: 6
+    learning_rate: 0.1
+    random_seed: 42
+    verbose: false
+  mlp:
+    hidden_layer_sizes: [64, 32]
+    activation: relu
+    alpha: 0.001
+    max_iter: 300
+    random_state: 42
+
+cv:
+  n_splits: 7
+  purge_days: 5
+  embargo_days: 5
+  holdout_months: 3
+  parallel_folds: 2
+
+decay:
+  half_life_trading_days: 180
+  min_weight: 0.25
+
+cost_model:
+  variable: true
+  base_spread_bps: 10
+  slip_mult: 1.0
+
+gates:
+  nw_ir_net_min: 0.0
+  ic_min: 0.01
+  cost_ir_abs_max: 0.25
+  beta_gross_min: 0.95
+  beta_gross_max: 1.05
+  beta_cost_min: -1.05
+  beta_cost_max: -0.95
+  bucket_ir_nonneg: true
+
+ensemble:
+  top_k: 5
+  max_weight_per_model: 0.5
+  correlation_penalty: 0.2
+  shrink_to_offline: 0.15
+  learning_rate: 0.05
+
+runtime:
+  retrain_cadence_days: 30
+  artifact_root: models/registry
+  model_family: unified_prod
+  cache_dir: data/cache
+  features_cache: true
+  persist_fold_artifacts: true
+  resume: true
+  n_jobs: 4
+  use_gpu: false

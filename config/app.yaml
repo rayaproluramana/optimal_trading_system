@@ -1,0 +1,159 @@
+# Central Configuration - Single Source of Truth
+# config/app.yaml
+---
+data:
+  mode: real              # real | sandbox | mock
+  max_retries: 3          # Network retry attempts
+  backoff_seconds: 2.0    # Exponential backoff base
+  min_bars: 130           # Minimum bars required for training
+  cache_enabled: true     # Enable data caching
+  timeout_seconds: 30     # Request timeout
+
+risk:
+  default_position_size_pct: 6.0    # Default position sizing
+  default_stop_loss_pct: 3.0        # Default stop loss
+  default_take_profit_pct: 6.0      # Default take profit
+  max_position_size_pct: 15.0       # Maximum allowed position size
+  shock_risk_threshold: 0.8         # Shock risk cutoff
+
+ml:
+  regime_threshold: 0.75    # ML confidence threshold
+  random_state: 42          # Reproducible randomness
+  cv_folds: 3               # Cross-validation folds
+  test_size: 0.2            # Train/test split
+  feature_selection: true   # Enable feature selection
+  max_features: 50          # Maximum feature count
+
+backtest:
+  starting_capital: 100000  # Default starting capital
+  fee_bps: 2               # Commission in basis points
+  slip_bps: 2              # Slippage in basis points
+  max_trades_per_day: 5    # Risk management limit
+  cooldown_days: 2         # Between-trade cooldown
+
+training:
+  batch_size: 32           # Training batch size
+  max_epochs: 100          # Maximum training epochs
+  early_stopping: true     # Enable early stopping
+  patience: 10             # Early stopping patience
+  validation_split: 0.2    # Validation data split
+  save_models: true        # Save trained models
+
+paths:
+  models: "artifacts/models"        # Model storage path
+  cache: "artifacts/cache"          # Cache directory
+  logs: "artifacts/logs"            # Log directory
+  reports: "artifacts/reports"      # Report output
+  data: "artifacts/data"            # Raw data storage
+
+logging:
+  level: "INFO"            # DEBUG | INFO | WARNING | ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file_enabled: true       # Log to file
+  console_enabled: true    # Log to console
+
+features:
+  # Core technical indicators - must match analyzer exactly
+  core_indicators:
+    - "RSI"
+    - "ADX" 
+    - "MACD"
+    - "ATR"
+    - "BB_upper"
+    - "BB_lower"
+    - "EMA_12"
+    - "EMA_26"
+    - "Volume_SMA"
+    - "Price_SMA"
+  
+  # Extended feature set for advanced models
+  extended_indicators:
+    - "Stoch_K"
+    - "Stoch_D"
+    - "Williams_R"
+    - "CCI"
+    - "ROC"
+    - "MFI"
+    - "TRIX"
+    - "DX"
+
+version: "1.5.2"
+updated: "2025-08-18T20:30:00+05:30"
+
+# v1.5.1 New Sections
+calibration:
+  enabled: true              # Enable probability calibration
+  n_bins: 10                # Histogram calibration bins
+  min_samples: 50           # Minimum samples for calibration
+  brier_improvement_threshold: 0.01  # Minimum improvement to use
+
+sizing:
+  base_position_size_pct: 6.0        # Base position size
+  min_scale: 0.4                     # Minimum confidence scaling
+  threshold: 0.75                    # Full-size confidence threshold
+  max_position_size_pct: 20.0        # Hard maximum position size
+  regime_multipliers:
+    Bearish: 0.6                     # Bearish market multiplier
+    Sideways: 1.0                    # Sideways market multiplier  
+    Bullish: 1.2                     # Bullish market multiplier
+  kelly:
+    enabled: false                   # Enable Kelly criterion
+    max_kelly_pct: 10.0             # Maximum Kelly percentage
+    regime_multipliers:
+      Bearish: 0.7
+      Sideways: 1.0
+      Bullish: 1.1
+
+validation:
+  jsonschema_enabled: true           # Use jsonschema if available
+  strict_mode: false                 # Hard fail on validation errors
+  report_schema_version: "1.5.1"     # Report schema version
+  backtest_schema_version: "1.5.1"   # Backtest schema version
+
+# v1.5.2 Explainability System
+explainability:
+  enabled: true                      # Enable explainability features
+  top_k: 4                          # Top K feature attributions
+  jitter_std_pct: 1.0               # Jitter standard deviation percentage
+  ers:
+    enabled: true                   # Enable ERS computation
+    jitter_trials: 32               # Number of jitter trials for ERS
+    noise: 0.01                     # Noise level for jitter
+  counterfactual:
+    enabled: true                   # Enable counterfactual analysis
+    max_steps: 20                   # Maximum optimization steps
+    step_size: 0.5                  # Optimization step size
+    rsi_bounds: [5, 95]             # RSI feasible bounds
+    atr_bounds_pct: [0.2, 300.0]    # ATR bounds as % of price (annualized)
+    cost_weights:                   # Cost weights for optimization
+      rsi: 1.0
+      atr: 2.0
+      macd: 1.5
+      adx: 1.0
+  vrc:
+    enabled: true                   # Enable VRC generation
+    out_dir: artifacts/vrc          # VRC output directory
+  evidence_pack:
+    enabled: true                   # Enable evidence pack generation
+    out_dir: artifacts/evidence     # Evidence pack output directory
+  charts:
+    ohlcv_window: 120               # OHLCV chart window in bars
+
+reliability:
+  enabled: true                      # Enable reliability monitoring for v2.0 prep
+  dri_enabled: true                  # Enable Data Reliability Index computation
+  drift_enabled: true                # Enable feature drift detection
+  dri:
+    min_threshold: 0.7              # Minimum DRI for acceptable data quality
+  drift:
+    population_file: "population_stats.json"  # Population statistics file
+    drift_threshold: 2.0            # Z-score threshold for drift detection
+    smoothing_alpha: 0.1            # Exponential smoothing for population updates
+
+provenance:
+  enable_vrc: true                  # Enable Verifiable Recommendation Certificate
+  hmac_secret_env: "VRC_SECRET"     # Environment variable for HMAC secret
+
+guards:
+  ers_min: 0.6                      # Minimum ERS threshold for gating
+  gate_enabled: false               # Enable ERS gating (downgrades actions)

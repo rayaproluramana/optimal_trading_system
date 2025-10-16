@@ -1,0 +1,14 @@
+{
+  "total_features": 1,
+  "flipped_features": [],
+  "flip_count": 0,
+  "flip_percentage": 0.0,
+  "parameters": {
+    "window": 60,
+    "neg_thresh": -0.005,
+    "min_days": 10
+  },
+  "latched_signs": {
+    "single_feature": 1
+  }
+}
