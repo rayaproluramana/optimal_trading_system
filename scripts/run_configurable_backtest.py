@@ -752,6 +752,30 @@ def run_configurable_backtest_with_config(
         raise
 
 
+def run_fat_validation_command(args) -> int:
+    """Run FAT validation command."""
+    logger.info("Running Final Acceptance Tests (FAT) validation...")
+    
+    try:
+        from core_functionality.fat_validation_system import FATValidationSystem
+        
+        fat_system = FATValidationSystem(args.config)
+        results = fat_system.run_all_tests()
+        
+        overall_passed = results.get("overall", {}).get("passed", False)
+        
+        if overall_passed:
+            logger.info("✅ FAT validation PASSED - System ready for controlled pilot")
+            return EXIT_SUCCESS
+        else:
+            logger.error("❌ FAT validation FAILED - System not ready for production")
+            return EXIT_ENGINE_FAILURE
+            
+    except Exception as e:
+        logger.error(f"FAT validation failed: {e}")
+        return EXIT_ENGINE_FAILURE
+
+
 def main():
     """Main CLI function with subparsers."""
     parser = argparse.ArgumentParser(
@@ -800,6 +824,11 @@ Examples:
     report_parser = subparsers.add_parser("report", help="Generate backtest report")
     report_parser.add_argument("artifact", help="Run ID or artifact path")
     report_parser.add_argument("--format", choices=["html", "json", "csv"], default="html", help="Report format")
+    
+    # FAT validation command
+    fat_parser = subparsers.add_parser("fat", help="Run Final Acceptance Tests (FAT) validation")
+    fat_parser.add_argument("--config", default="config/fat_config.yaml", help="FAT configuration file")
+    fat_parser.add_argument("--output", help="Output directory for artifacts")
     
     # Validate command
     validate_parser = subparsers.add_parser("validate", help="Validate configuration")
@@ -926,6 +955,8 @@ Examples:
             return create_config_command(args)
         elif args.command == "run":
             return run_backtest_command(args)
+        elif args.command == "fat":
+            return run_fat_validation_command(args)
         else:
             logger.error(f"Unknown command: {args.command}")
             return EXIT_INVALID_ARGS

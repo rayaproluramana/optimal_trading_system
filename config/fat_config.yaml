@@ -1,0 +1,78 @@
+# FAT Validation Configuration
+# Final Acceptance Tests configuration for production readiness
+
+# Base backtest configuration
+backtest:
+  start_date: "2020-01-01"
+  end_date: "2023-12-31"
+  symbols: ["RELIANCE", "TCS", "HDFCBANK", "INFY", "ICICIBANK", "SBIN"]
+  universe_size: 50
+
+# FAT-specific configuration
+fat:
+  # Offset variability test
+  offset_variability:
+    n_offsets: 20
+    sharpe_iqr_threshold: 0.25  # IQR ≤ 0.25 × median Sharpe
+    win_rate_iqr_threshold: 0.05  # IQR ≤ 5 percentage points
+  
+  # Holdout honesty test
+  holdout:
+    start_date: "2025-07-01"
+    end_date: "2025-10-01"
+    sharpe_retention_threshold: 0.6  # OOS Sharpe ≥ 60% of in-sample
+  
+  # Capacity curve test
+  capacity:
+    target_capacity: 0.025  # 2.5% ADV minimum
+    participation_rates: [0.01, 0.025, 0.05, 0.10]
+  
+  # Cost monotonicity test
+  cost_monotonicity:
+    multipliers: [0.5, 1.0, 2.0]
+    impact_models: ["square_root", "linear"]
+
+# Portfolio configuration
+portfolio:
+  max_participation_rate: 0.05  # 5% ADV default
+  max_weight_per_stock: 0.10  # 10% max weight
+  max_sector_weight: 0.30  # 30% max sector weight
+  rebalance_frequency: "daily"
+
+# Cost model configuration
+cost_model:
+  spread_multiplier: 1.0
+  impact_model: "square_root"
+  commission_rate: 0.001  # 0.1% commission
+  market_impact_coefficient: 0.1
+
+# Risk management
+risk:
+  max_drawdown: 0.15  # 15% max drawdown
+  volatility_target: 0.20  # 20% volatility target
+  sharpe_floor: 0.5  # Minimum Sharpe ratio
+  ic_threshold: 0.0  # IC kill switch threshold
+
+# Model configuration
+model:
+  cv_splits: 5
+  embargo_days: 1
+  min_train_samples: 100
+  feature_selection: true
+  ensemble_method: "stacking"
+
+# Random seed for reproducibility
+random_seed: 42
+
+# Logging configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "fat_validation.log"
+
+# Tripwire configuration
+tripwires:
+  placebo_ir_threshold: 0.1  # Placebo IR ≈ 0
+  extra_lag_ir_threshold: 0.1  # Extra-lag IR → 0
+  jackknife_variance_threshold: 0.5  # Jackknife variance bounded
+  enable_kill_switch: true
