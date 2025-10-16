@@ -150,6 +150,7 @@ def _effective_breadth(W: pd.DataFrame) -> float:
 
 # Import volatility targeting and regime filter
 from core_functionality.vol_targeting_fix import VolTargetingFix
+from core_functionality.pit_join_utility import perform_pit_join
 from core_functionality.market_regime_filter import MarketRegimeFilter
 from core_functionality.unified_weight_scaling import UnifiedWeightScaling
 from core_functionality.portfolio_construction_fix import PortfolioConstructionFix
@@ -1240,13 +1241,15 @@ class TAOnlyBacktest:
                     logger.info(f"Merging monthly feature {feature}: {monthly_feature_data.shape}")
 
                     try:
-                        result_df_temp = pd.merge_asof(
-                            result_df_temp,
-                            monthly_feature_data,
-                            on="date",
-                            by="symbol",
-                            direction="backward",
-                            allow_exact_matches=True,
+                        result_df_temp = perform_pit_join(
+                            left_df=result_df_temp,
+                            right_df=monthly_feature_data,
+                            left_time_col='date',
+                            right_time_col='date',
+                            embargo_days=0,  # No embargo for same-frequency data
+                            left_on='symbol',
+                            right_on='symbol',
+                            allow_exact_matches=True
                         )
                     except Exception as e:
                         logger.error(f"Failed to merge monthly feature {feature}: {e}")
@@ -1264,13 +1267,15 @@ class TAOnlyBacktest:
                     logger.info(f"Merging weekly feature {feature}: {weekly_feature_data.shape}")
 
                     try:
-                        result_df_temp = pd.merge_asof(
-                            result_df_temp,
-                            weekly_feature_data,
-                            on="date",
-                            by="symbol",
-                            direction="backward",
-                            allow_exact_matches=True,
+                        result_df_temp = perform_pit_join(
+                            left_df=result_df_temp,
+                            right_df=weekly_feature_data,
+                            left_time_col='date',
+                            right_time_col='date',
+                            embargo_days=0,  # No embargo for same-frequency data
+                            left_on='symbol',
+                            right_on='symbol',
+                            allow_exact_matches=True
                         )
                     except Exception as e:
                         logger.error(f"Failed to merge weekly feature {feature}: {e}")
