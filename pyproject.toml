@@ -18,6 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
+nse-trader = "scripts.run_configurable_backtest:main"
 run-wf = "cli.run_wf:main"
 
 [project.optional-dependencies]

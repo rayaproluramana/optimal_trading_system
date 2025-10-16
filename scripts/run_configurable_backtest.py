@@ -790,6 +790,21 @@ Examples:
     create_parser = subparsers.add_parser("create", help="Create a new configuration")
     create_parser.add_argument("name", help="Configuration name")
 
+    # Walk-forward command
+    wf_parser = subparsers.add_parser("walkforward", help="Run walk-forward backtest")
+    wf_parser.add_argument("--years", type=int, default=3, help="Number of years to backtest")
+    wf_parser.add_argument("--embargo", type=int, default=1, help="Embargo days between train/test")
+    wf_parser.add_argument("--config", default="3_month", help="Base configuration name")
+    
+    # Report command
+    report_parser = subparsers.add_parser("report", help="Generate backtest report")
+    report_parser.add_argument("artifact", help="Run ID or artifact path")
+    report_parser.add_argument("--format", choices=["html", "json", "csv"], default="html", help="Report format")
+    
+    # Validate command
+    validate_parser = subparsers.add_parser("validate", help="Validate configuration")
+    validate_parser.add_argument("config", help="Configuration name to validate")
+    
     # Run command
     run_parser = subparsers.add_parser("run", help="Run a backtest")
     run_parser.add_argument(
