@@ -1249,7 +1249,7 @@ class TAOnlyBacktest:
                             embargo_days=0,  # No embargo for same-frequency data
                             left_on='symbol',
                             right_on='symbol',
-                            allow_exact_matches=True
+                            allow_exact_matches=False
                         )
                     except Exception as e:
                         logger.error(f"Failed to merge monthly feature {feature}: {e}")
@@ -1275,7 +1275,7 @@ class TAOnlyBacktest:
                             embargo_days=0,  # No embargo for same-frequency data
                             left_on='symbol',
                             right_on='symbol',
-                            allow_exact_matches=True
+                            allow_exact_matches=False
                         )
                     except Exception as e:
                         logger.error(f"Failed to merge weekly feature {feature}: {e}")

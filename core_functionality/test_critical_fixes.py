@@ -14,6 +14,8 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import Ridge
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
+from purged_cv_utility import PurgedCVTrainer, PurgedGroupTimeSeriesSplit
+from pit_join_utility import perform_pit_join
 
 
 class TestScalerPipelineFix(unittest.TestCase):
@@ -108,13 +110,14 @@ class TestPITJoinSafety(unittest.TestCase):
         price_sorted = self.price_df.sort_values('date')
         fundamental_sorted = self.fundamental_df.sort_values('report_date')
         
-        # Perform backward merge
-        result = pd.merge_asof(
-            price_sorted,
-            fundamental_sorted,
-            left_on='date',
-            right_on='report_date',
-            direction='backward'  # CRITICAL: Only backward joins
+        # Perform backward merge using PIT utility
+        result = perform_pit_join(
+            left_df=price_sorted,
+            right_df=fundamental_sorted,
+            left_time_col='date',
+            right_time_col='report_date',
+            embargo_days=0,
+            allow_exact_matches=False
         )
         
         # Check that no future data is used
@@ -133,13 +136,14 @@ class TestPITJoinSafety(unittest.TestCase):
         fundamental_embargoed = self.fundamental_df.copy()
         fundamental_embargoed['report_date'] = fundamental_embargoed['report_date'] + pd.Timedelta(days=embargo_days)
         
-        # Perform merge
-        result = pd.merge_asof(
-            self.price_df.sort_values('date'),
-            fundamental_embargoed.sort_values('report_date'),
-            left_on='date',
-            right_on='report_date',
-            direction='backward'
+        # Perform merge using PIT utility
+        result = perform_pit_join(
+            left_df=self.price_df.sort_values('date'),
+            right_df=fundamental_embargoed.sort_values('report_date'),
+            left_time_col='date',
+            right_time_col='report_date',
+            embargo_days=0,
+            allow_exact_matches=False
         )
         
         # Check that embargo is respected

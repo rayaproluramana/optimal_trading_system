@@ -62,8 +62,12 @@ def main():
     bad = []
     
     for p in root.rglob("*.py"):
-        # Skip common directories
+        # Skip common directories and utility files
         if any(seg in p.parts for seg in (".git", "venv", ".venv", "build", "dist", "site-packages", "__pycache__")):
+            continue
+        
+        # Skip the utility file itself
+        if "pit_join_utility.py" in str(p):
             continue
             
         try:
