@@ -184,13 +184,56 @@ def check_data_quality_kill_switch(
     Returns:
         Dict with kill switch status and details
     """
-    # This would be implemented with actual data quality checks
-    # For now, return a placeholder
+    import os
+    import time
+    from pathlib import Path
+    
+    # Check data freshness by looking at most recent data files
+    data_files = []
+    data_dirs = ['data', 'cache', 'artifacts']
+    
+    for data_dir in data_dirs:
+        if os.path.exists(data_dir):
+            for file_path in Path(data_dir).rglob('*.parquet'):
+                if file_path.is_file():
+                    data_files.append(file_path)
+    
+    if not data_files:
+        return {
+            "triggered": True,
+            "reason": "No data files found",
+            "data_freshness_hours": data_freshness_hours,
+            "missing_data_threshold": missing_data_threshold,
+        }
+    
+    # Check freshness of most recent file
+    most_recent_file = max(data_files, key=lambda f: f.stat().st_mtime)
+    hours_since_update = (time.time() - most_recent_file.stat().st_mtime) / 3600
+    
+    freshness_triggered = hours_since_update > data_freshness_hours
+    
+    # Check for missing data by examining file sizes
+    total_size = sum(f.stat().st_size for f in data_files)
+    expected_min_size = 1024 * 1024  # 1MB minimum
+    
+    size_triggered = total_size < expected_min_size
+    
+    triggered = freshness_triggered or size_triggered
+    
+    reason_parts = []
+    if freshness_triggered:
+        reason_parts.append(f"Data stale ({hours_since_update:.1f}h > {data_freshness_hours}h)")
+    if size_triggered:
+        reason_parts.append(f"Data insufficient ({total_size} < {expected_min_size} bytes)")
+    
     return {
-        "triggered": False,
-        "reason": "Data quality checks not implemented",
+        "triggered": triggered,
+        "reason": "; ".join(reason_parts) if reason_parts else "Data quality OK",
         "data_freshness_hours": data_freshness_hours,
         "missing_data_threshold": missing_data_threshold,
+        "hours_since_update": hours_since_update,
+        "total_data_size": total_size,
+        "most_recent_file": str(most_recent_file),
     }
 
 
