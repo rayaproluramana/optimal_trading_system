@@ -159,9 +159,8 @@ class ConfigValidator:
         logger.info("Validating FAT configuration...")
         
         required_tests = [
-            "cv_enforcement", "tripwire_validation", "offset_variability",
-            "cost_monotonicity", "capacity_curve", "holdout_honesty",
-            "pit_join_audit", "determinism"
+            "leak_cv_integrity", "offset_variability", "cost_monotonicity",
+            "capacity_curve", "holdout_honesty", "pit_join_audit", "determinism_manifest"
         ]
         
         if "tests" not in config:
