@@ -59,7 +59,7 @@ import joblib
 import pandas as pd
 import numpy as np
 from sklearn.base import BaseEstimator, TransformerMixin, RegressorMixin, ClassifierMixin
-from sklearn.model_selection import TimeSeriesSplit, KFold, StratifiedKFold
+from core_functionality.purged_cv_utility import PurgedCVTrainer, PurgedGroupTimeSeriesSplit
 from sklearn.preprocessing import StandardScaler, RobustScaler, MinMaxScaler, LabelEncoder
 from sklearn.metrics import (
     mean_squared_error,
@@ -145,14 +145,8 @@ class EnsembleMethod(Enum):
     META_LEARNING = "meta_learning"
 
 
-class CrossValidationMethod(Enum):
-    """Cross-validation methods."""
-
-    TIME_SERIES = "time_series"
-    PURGED = "purged"
-    K_FOLD = "k_fold"
-    STRATIFIED_K_FOLD = "stratified_k_fold"
-    WALK_FORWARD = "walk_forward"
+# REMOVED: CrossValidationMethod enum - only PurgedCVTrainer is allowed
+# All CV operations must use PurgedCVTrainer for time-series data
 
 
 @dataclass
@@ -170,7 +164,7 @@ class ModelConfig:
 class TrainingConfig:
     """Training configuration."""
 
-    cv_method: CrossValidationMethod = CrossValidationMethod.TIME_SERIES
+    # REMOVED: cv_method - only PurgedCVTrainer is allowed
     cv_folds: int = 5
     test_size: float = 0.2
     random_state: int = 42
@@ -237,30 +231,28 @@ class TimeSeriesValidator:
 
     def __init__(
         self,
-        cv_method: CrossValidationMethod = CrossValidationMethod.TIME_SERIES,
         n_splits: int = 5,
         embargo_pct: float = 0.01,
     ):
-        self.cv_method = cv_method
+        # REMOVED: cv_method - only PurgedCVTrainer is allowed
         self.n_splits = n_splits
         self.embargo_pct = embargo_pct
 
     def split(self, X: pd.DataFrame, y: pd.Series = None, groups: pd.Series = None):
-        """Generate validation splits."""
-        if self.cv_method == CrossValidationMethod.TIME_SERIES:
-            cv = TimeSeriesSplit(n_splits=self.n_splits)
-            return cv.split(X)
-        elif self.cv_method == CrossValidationMethod.PURGED:
-            cv = PurgedGroupTimeSeriesSplit(n_splits=self.n_splits, embargo_pct=self.embargo_pct)
-            return cv.split(X, y, groups)
-        elif self.cv_method == CrossValidationMethod.K_FOLD:
-            cv = KFold(n_splits=self.n_splits, shuffle=True, random_state=42)
-            return cv.split(X)
-        elif self.cv_method == CrossValidationMethod.STRATIFIED_K_FOLD:
-            cv = StratifiedKFold(n_splits=self.n_splits, shuffle=True, random_state=42)
-            return cv.split(X, y)
-        else:
-            raise ValueError(f"Unknown CV method: {self.cv_method}")
+        """Generate validation splits using PurgedCVTrainer exclusively."""
+        # MANDATORY: Only PurgedCVTrainer is allowed for time-series data
+        trainer = PurgedCVTrainer(
+            embargo_days=max(1, int(self.embargo_pct * len(X))),
+            n_splits=self.n_splits
+        )
+        
+        # Use PurgedGroupTimeSeriesSplit for all CV operations
+        cv_splitter = PurgedGroupTimeSeriesSplit(
+            n_splits=self.n_splits,
+            embargo_days=max(1, int(self.embargo_pct * len(X)))
+        )
+        
+        return cv_splitter.split(X, y, groups)
 
 
 # ============================================================================
@@ -990,7 +982,7 @@ def main():
 
     # Setup training configuration
     training_config = TrainingConfig(
-        cv_method=CrossValidationMethod(args.cv_method),
+        # REMOVED: cv_method - only PurgedCVTrainer is allowed
         cv_folds=args.cv_folds,
         verbose=args.verbose,
     )
@@ -1082,7 +1074,7 @@ __all__ = [
     "EnsembleConfig",
     "ModelType",
     "EnsembleMethod",
-    "CrossValidationMethod",
+    # REMOVED: "CrossValidationMethod" - only PurgedCVTrainer is allowed
     "PurgedGroupTimeSeriesSplit",
     "TimeSeriesValidator",
     "BaseModelFactory",
