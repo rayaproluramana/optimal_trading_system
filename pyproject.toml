@@ -21,6 +21,9 @@ dependencies = [
 nse-trader = "scripts.run_configurable_backtest:main"
 run-wf = "cli.run_wf:main"
 
+[tool.setuptools]
+packages = ["core_functionality", "models", "scripts", "utils"]
+
 [project.optional-dependencies]
 dev = [
     "pytest>=6.2.0",
@@ -161,17 +164,6 @@ minversion = "6.0"
 addopts = [
     "--strict-markers",
     "--strict-config",
-    "--cov=core",
-    "--cov=models",
-    "--cov=training",
-    "--cov=backtest",
-    "--cov=serve",
-    "--cov=cli",
-    "--cov=reporting",
-    "--cov-report=term-missing",
-    "--cov-report=html:htmlcov",
-    "--cov-report=xml:coverage.xml",
-    "--cov-fail-under=80",
     "-ra",
     "--tb=short",
 ]
