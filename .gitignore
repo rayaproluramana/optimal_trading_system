@@ -1,0 +1,98 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Data files (keep structure but not actual data)
+data_cache/
+*.parquet
+*.csv
+*.json
+*.log
+
+# Results and artifacts
+results/
+artifacts/
+logs/
+paper_trading/
+deployments/
+readiness_snapshot/
+runbook_results/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Large files
+*.zip
+*.tar.gz
+*.rar
+
+# Sensitive files
+*.key
+*.pem
+*.p12
+.env
+.env.local
+.env.production
+.env.staging
+
+# Config locks (keep structure)
+config/locks/*.lock
+config/locks/*.json

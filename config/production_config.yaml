@@ -1,0 +1,154 @@
+# Production Live Paper Trading Configuration
+# Zero-surprise deployment with live data integration
+
+env: production
+universe: nifty_50
+data_root: data/live_eod                      # parquet store the ingestor will populate
+prices_basis: adjusted                        # keep this consistent with breakout/returns
+
+datasource:
+  type: "csv_drop"                            # one of: csv_drop | vendor_api | broker_api
+  id: "csv_eod_v1"
+  # csv_drop: expects one file per day with all symbols
+  csv_drop:
+    watch_dir: "incoming/eod"                 # where your ETL drops yyyy-mm-dd.csv
+    file_pattern: "{date}.csv"                # columns required below
+    tz: "Asia/Kolkata"
+  # vendor_api: fill in only if you're calling a vendor directly
+  vendor_api:
+    provider: "your_vendor_name"
+    api_key_env: "VENDOR_API_KEY"
+    tz: "Asia/Kolkata"
+  # broker_api: if your broker exposes EOD bars
+  broker_api:
+    base_url_env: "BROKER_BASE_URL"
+    token_env: "BROKER_TOKEN"
+    tz: "Asia/Kolkata"
+
+schema:
+  # required columns (strings must match your ingestor expectations)
+  columns: ["symbol","date","open","high","low","close","adj_close","volume"]
+  date_col: "date"
+  symbol_col: "symbol"
+
+ingest:
+  backfill_days: 260                          # regime/vol windows need history
+  market_close_hhmm: "15:30"                  # NSE close (local)
+  grace_minutes: 5                            # wait window before ingest
+  calendar: "NSE"                             # just for sanity checks
+
+fingerprint:
+  signal_version: "breakout_v1.0"
+  config_tag: "prod-candidate"
+
+# ops uses these unchanged:
+risk_limits:
+  name_cap: 0.10
+  sector_cap: 0.30
+costs:
+  base_bps: 7.5
+  spread_bps: 2.5
+  impact_on: false
+
+# Data Source Configuration
+data_source:
+  mode: "live"  # Switch from "mock" to "live"
+  adapter: "live_feed_adapter"
+  utc_timestamps: true
+  adjusted_prices: true
+  
+# Pre-flight Sanity Checks
+sanity_checks:
+  liveness:
+    max_bar_delay_minutes: 5
+    require_exchange_calendar: true
+  schema:
+    required_columns: ["Open", "High", "Low", "Close", "Adj Close", "Volume"]
+    reject_all_zeros: true
+  mapping:
+    min_sector_coverage: 0.95
+  fingerprint:
+    require_live_datasource_id: true
+    require_config_hash: true
+  execution:
+    next_bar_fills_only: true
+    offside_detector_must_pass: true
+
+# Live Paper Trading Parameters
+trading:
+  universe: "nifty_50"
+  max_symbols: 50
+  top_k_cap: 5
+  regime_threshold: 0.5
+  vol_threshold: 1.8
+  
+# Risk Management
+risk_management:
+  name_cap: 0.10
+  sector_cap: 0.30
+  adv_cap_pct: 0.20
+  vol_target_annual: 0.12
+  rebalance_epsilon_bps: 40
+  
+# Health Thresholds (First 10 Trading Days)
+health_thresholds:
+  flow:
+    min_pass_rate_all_days: 0.05
+    min_pass_rate_uptrend: 0.10
+  edge:
+    min_hit_rate_1d: 0.45
+    min_hit_rate_3d: 0.45
+    min_ir_20d: 0.0
+  risk_cost:
+    vol_target_tolerance_pp: 2
+    cost_bps_tolerance_pct: 0.25
+    offside_must_pass: true
+  exposure:
+    max_name_exposure: 0.10
+    max_sector_exposure: 0.30
+    max_adv_utilization: 0.10
+  drift:
+    config_hash_must_match: true
+    feature_drift_alerts_quiet: true
+
+# Promotion Gates
+promotion_gates:
+  gate_1:
+    trading_days: 10
+    criteria:
+      no_kill_events: true
+      uptrend_pass_rate_min: 0.10
+      ir_20d_min: 0.0
+    action:
+      champion_notional_pct: 0.45
+      challenger_notional_pct: 0.12
+  gate_2:
+    trading_days: 20
+    criteria:
+      median_weekly_sharpe_min: 0.5
+      costs_in_band: true
+      attribution_not_concentrated: true
+    action:
+      champion_notional_pct: 1.0
+      challenger_notional_pct: 0.15
+
+# Troubleshooting Actions
+troubleshooting:
+  low_candidates:
+    threshold: 1
+    consecutive_days: 2
+    actions:
+      - enable_adaptive_volume_gate: true
+      - set_vol_thr_to_60th_pct: true
+      - keep_near_break_band_atr: 0.30
+      - confirm_holidays_partial_sessions: true
+  high_costs:
+    action:
+      - raise_rebalance_epsilon_bps: 50
+      - before_touching_gates: true
+  negative_ir_20d:
+    consecutive_checks: 3
+    action:
+      - pause_system: true
+      - run_weekly_diagnostics: true
+      - resume_only_after_fix: true
