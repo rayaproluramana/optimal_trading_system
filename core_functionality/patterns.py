@@ -251,19 +251,34 @@ def detect_all_patterns(df: pd.DataFrame) -> pd.DataFrame:
         grouped = result_df.groupby("symbol")
 
     # Doji
-    result_df["pattern_doji"] = grouped.apply(
+    doji_results = grouped.apply(
         lambda x: detector.detect_doji(x["open"], x["high"], x["low"], x["close"])
     ).reset_index(level=0, drop=True)
+    if isinstance(doji_results, pd.Series):
+        result_df["pattern_doji"] = doji_results
+    else:
+        # Handle case where apply returns DataFrame - take first column or flatten
+        result_df["pattern_doji"] = doji_results.iloc[:, 0] if len(doji_results.columns) > 0 else False
 
     # Hammer
-    result_df["pattern_hammer"] = grouped.apply(
+    hammer_results = grouped.apply(
         lambda x: detector.detect_hammer(x["open"], x["high"], x["low"], x["close"])
     ).reset_index(level=0, drop=True)
+    if isinstance(hammer_results, pd.Series):
+        result_df["pattern_hammer"] = hammer_results
+    else:
+        # Handle case where apply returns DataFrame - take first column or flatten
+        result_df["pattern_hammer"] = hammer_results.iloc[:, 0] if len(hammer_results.columns) > 0 else False
 
     # Shooting Star
-    result_df["pattern_shooting_star"] = grouped.apply(
+    shooting_star_results = grouped.apply(
         lambda x: detector.detect_shooting_star(x["open"], x["high"], x["low"], x["close"])
     ).reset_index(level=0, drop=True)
+    if isinstance(shooting_star_results, pd.Series):
+        result_df["pattern_shooting_star"] = shooting_star_results
+    else:
+        # Handle case where apply returns DataFrame - take first column or flatten
+        result_df["pattern_shooting_star"] = shooting_star_results.iloc[:, 0] if len(shooting_star_results.columns) > 0 else False
 
     # Engulfing
     engulfing_results = grouped.apply(
@@ -277,9 +292,14 @@ def detect_all_patterns(df: pd.DataFrame) -> pd.DataFrame:
         result_df["pattern_bearish_engulfing"] = engulfing_results["bearish_engulfing"]
 
     # Marubozu
-    result_df["pattern_marubozu"] = grouped.apply(
+    marubozu_results = grouped.apply(
         lambda x: detector.detect_marubozu(x["open"], x["high"], x["low"], x["close"])
     ).reset_index(level=0, drop=True)
+    if isinstance(marubozu_results, pd.Series):
+        result_df["pattern_marubozu"] = marubozu_results
+    else:
+        # Handle case where apply returns DataFrame - take first column or flatten
+        result_df["pattern_marubozu"] = marubozu_results.iloc[:, 0] if len(marubozu_results.columns) > 0 else False
 
     # Gaps
     gap_results = grouped.apply(

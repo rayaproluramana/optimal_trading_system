@@ -303,18 +303,28 @@ class HighPriorityPatternDetector:
         df_patterns = df.copy()
 
         # Calculate ATR(10)
-        df_patterns["atr_10"] = (
+        atr_results = (
             df_patterns.groupby("symbol")
             .apply(lambda x: self._calculate_atr(x, period=10))
             .reset_index(0, drop=True)
         )
+        if isinstance(atr_results, pd.Series):
+            df_patterns["atr_10"] = atr_results
+        else:
+            # Handle case where apply returns DataFrame - take first column or flatten
+            df_patterns["atr_10"] = atr_results.iloc[:, 0] if len(atr_results.columns) > 0 else 0.0
 
         # Calculate SuperTrend
-        df_patterns["supertrend"] = (
+        supertrend_results = (
             df_patterns.groupby("symbol")
             .apply(lambda x: self._calculate_supertrend(x, period=10, multiplier=3.0))
             .reset_index(0, drop=True)
         )
+        if isinstance(supertrend_results, pd.Series):
+            df_patterns["supertrend"] = supertrend_results
+        else:
+            # Handle case where apply returns DataFrame - take first column or flatten
+            df_patterns["supertrend"] = supertrend_results.iloc[:, 0] if len(supertrend_results.columns) > 0 else 0.0
 
         # SuperTrend signal
         df_patterns["supertrend_signal"] = np.where(
@@ -476,18 +486,28 @@ class HighPriorityPatternDetector:
         ).astype(int)
 
         # Double bottom detection
-        df_patterns["double_bottom"] = (
+        double_bottom_results = (
             df_patterns.groupby("symbol")
             .apply(lambda x: self._detect_double_bottom(x))
             .reset_index(0, drop=True)
         )
+        if isinstance(double_bottom_results, pd.Series):
+            df_patterns["double_bottom"] = double_bottom_results
+        else:
+            # Handle case where apply returns DataFrame - take first column or flatten
+            df_patterns["double_bottom"] = double_bottom_results.iloc[:, 0] if len(double_bottom_results.columns) > 0 else 0
 
         # Neckline calculation
-        df_patterns["neckline"] = (
+        neckline_results = (
             df_patterns.groupby("symbol")
             .apply(lambda x: self._calculate_neckline(x))
             .reset_index(0, drop=True)
         )
+        if isinstance(neckline_results, pd.Series):
+            df_patterns["neckline"] = neckline_results
+        else:
+            # Handle case where apply returns DataFrame - take first column or flatten
+            df_patterns["neckline"] = neckline_results.iloc[:, 0] if len(neckline_results.columns) > 0 else 0.0
 
         # Breakout detection
         df_patterns["double_bottom_breakout"] = (
