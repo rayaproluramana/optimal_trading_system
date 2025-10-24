@@ -1,8 +1,22 @@
 # Configuration for Champion v2 Execution-Fixed Patch Kit
 # This configuration incorporates all surgical execution patches
 # to stop churn, cut costs, and translate signal edge into portfolio P&L.
+# Supports paper/live parity with single source of truth.
 
 Configuration Hash: CHAMPION_V2_TRACK_A_B_FIXES_20251024_083000
+
+# Paper/Live Mode Configuration
+mode: live  # Override via env: RUN_MODE=paper|live
+execution:
+  transmit_orders: true      # Override via env when RUN_MODE=paper
+  order_counting: parent_coalesced_15m
+  hard_cap_parent_orders_per_day: 10
+  rebalance_turnover_budget_gross: 0.05
+  boot_sessions: 3
+  rebalance_turnover_budget_gross_boot: 0.04
+  max_rebalance_symbols_per_day_boot: 1
+  queue_policy: largest_drift_first
+  rebalance_queue_carryover: true
 
 # General Strategy Parameters
 strategy_name: "Champion v2 Track A+B Fixes"
@@ -87,6 +101,18 @@ guardrails:
   vol_band_low: 0.09
   vol_band_high: 0.17
   ir20d_debounce: true
+
+# Transaction Costs (with floor for live trading)
+transaction_costs:
+  brokerage_bps: 2.0
+  stt_bps: 0.1
+  exchange_fees_bps: 0.05
+  sebi_fees_bps: 0.0001
+  gst_bps: 0.36
+  stamp_duty_bps: 0.015
+  borrow_cost_bps: 0.0
+  slippage_model: "adv_aware"
+  floor_bps: 5  # Minimum cost floor for live trading
 
 # Data Configuration
 data:

@@ -34,6 +34,17 @@ except ImportError:
     PIT_INDICATORS_AVAILABLE = False
     print("WARNING: PIT-safe indicators not available - using legacy calculations")
 
+# Import paper/live parity system
+try:
+    from core_functionality.paper_live_parity import (
+        ParityValidator, OrderTransmitter, create_parity_config,
+        FROZEN_ARTIFACTS, EXPECTED_GUARDRAILS
+    )
+    PARITY_SYSTEM_AVAILABLE = True
+except ImportError:
+    PARITY_SYSTEM_AVAILABLE = False
+    print("WARNING: Paper/live parity system not available")
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
@@ -141,6 +152,16 @@ class ExecutionFixedBacktest:
         
         # Add transaction cost parameters
         cost_params = self.config.get('transaction_costs', {})
+        
+        # Initialize paper/live parity system
+        if PARITY_SYSTEM_AVAILABLE:
+            self.parity_validator = ParityValidator(self.config)
+            self.order_transmitter = OrderTransmitter(self.parity_validator)
+            logger.info(f"Parity system initialized - Mode: {self.parity_validator.run_mode}")
+        else:
+            self.parity_validator = None
+            self.order_transmitter = None
+            logger.warning("Parity system not available - running without parity validation")
         self.params.update(cost_params)
         
         # Add default values for missing parameters
@@ -1207,8 +1228,17 @@ class ExecutionFixedBacktest:
         }
     
     def run_backtest(self, start_date: str, end_date: str) -> dict:
-        """Run complete execution-fixed backtest."""
+        """Run complete execution-fixed backtest with paper/live parity validation."""
         logger.info(f"Starting execution-fixed backtest from {start_date} to {end_date}")
+        
+        # Validate startup parity (hard guards) - fail fast if any mismatch
+        if self.parity_validator:
+            try:
+                self.parity_validator.validate_startup_parity()
+                logger.info("✅ Startup parity validation passed")
+            except Exception as e:
+                logger.error(f"❌ Startup parity validation failed: {e}")
+                return {"error": f"Startup parity validation failed: {e}"}
         
         # Load real market data
         all_data = self.load_universe_data(start_date, end_date)
