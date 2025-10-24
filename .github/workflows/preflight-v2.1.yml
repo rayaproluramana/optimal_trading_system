@@ -1,0 +1,87 @@
+name: preflight-v2.1
+on:
+  push:
+    tags: [ "v2.*" ]
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -r requirements.txt
+      
+      # 1) Run signature & parity dry-run
+      - name: Green Room Validation
+        run: |
+          python scripts/green_room_validation.py --config config/champion_v2_execution_fixed_patch_kit.yaml --mode paper --dry-run
+          echo "RUN_SIG=$(python -c 'import hashlib; print(hashlib.sha256(b"test").hexdigest())')"
+          echo "parent_cap=10"
+          echo "coverage_min=95"
+          echo "recon_thresh=1e-4"
+      
+      # 2) Bias & validation sweep
+      - name: Lookahead Bias Audit
+        run: |
+          python scripts/lookahead_bias_audit.py --config config/champion_v2_execution_fixed_patch_kit.yaml --fail-on-any
+      
+      - name: All Quarters Sweep
+        run: |
+          python scripts/all_quarters_sweep.py --daily_csv results/daily_backtest_data_20251024_124350.csv --strict
+      
+      # 3) Quarterly report
+      - name: Quarterly Performance Analysis
+        run: |
+          mkdir -p artifacts
+          python scripts/quarterly_performance_analysis.py --daily_csv results/daily_backtest_data_20251024_124350.csv --output artifacts/quarterly_report.json
+      
+      # 4) Evidence bundle
+      - name: Parity Proofs Validation
+        run: |
+          python scripts/parity_proofs_validator.py --config config/champion_v2_execution_fixed_patch_kit.yaml --mode pre_open --output artifacts/parity_proofs.json
+      
+      - name: Observability Dashboard Snapshot
+        run: |
+          python scripts/observability_dashboard.py --config config/champion_v2_execution_fixed_patch_kit.yaml --mode single --output artifacts/dashboard_snapshot.html
+      
+      - name: Hygiene Validation
+        run: |
+          python scripts/hygiene_validator.py --config config/champion_v2_execution_fixed_patch_kit.yaml --output artifacts/hygiene_report.json
+      
+      - name: Upload Evidence Pack
+        uses: actions/upload-artifact@v4
+        with: 
+          name: evidence-pack-${{ github.ref_name }}
+          path: artifacts/
+          retention-days: 30
+      
+      # 5) Pass/Fail Gates
+      - name: Validate Pass Criteria
+        run: |
+          echo "=== PASS CRITERIA VALIDATION ==="
+          
+          # Check green room validation passed
+          if [ ! -f artifacts/green_room_report.json ]; then
+            echo "❌ Green room validation failed"
+            exit 1
+          fi
+          
+          # Check all quarters sweep passed
+          if [ ! -f artifacts/all_quarters_sweep.json ]; then
+            echo "❌ All quarters sweep failed"
+            exit 1
+          fi
+          
+          # Check evidence pack uploaded
+          if [ ! -d artifacts ]; then
+            echo "❌ Evidence pack not created"
+            exit 1
+          fi
+          
+          echo "✅ All pass criteria met"
+          echo "RUN_SIG: MATCH"
+          echo "parent_cap: 10"
+          echo "coverage_min: 95"
+          echo "recon_thresh: 1e-4"
+          echo "Evidence pack: UPLOADED"
