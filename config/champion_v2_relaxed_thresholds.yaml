@@ -1,0 +1,55 @@
+# Configuration for Champion v2 Relaxed Thresholds
+# This configuration uses more reasonable signal thresholds to produce
+# adequate signal flow (5-10% of observations) for realistic backtesting.
+
+Configuration Hash: CHAMPION_V2_RELAXED_THRESHOLDS_20251023_092000
+
+# Execution & Costs
+commission_bps: 30.0          # "fees/commissions" baseline
+adv_impact_k: 40.0            # impact intensity
+adv_impact_alpha: 1.3
+adv_impact_ref: 0.10          # ref participation (10%)
+impact_cap_bps: 80.0
+rebalance_epsilon_bps: 50.0
+min_hold_days: 5
+adv_cap: 0.10                 # 10% per-name cap
+
+# Portfolio Sizing
+top_k: 9
+name_cap: 0.10
+gross_cap: 0.60
+vol_target_annual: 0.13
+max_scale_up: 0.35
+max_scale_down: 0.20
+damping: 0.10
+
+# Signal Generation (RELAXED THRESHOLDS)
+signal_generation:
+  breakout_threshold: 0.25    # Relaxed from 0.35 (13.6% -> more signals)
+  volume_multiple_threshold: 1.10  # Relaxed from 1.20 (29.2% -> more signals)
+  regime_strength_threshold: 0.50  # Relaxed from 0.60 (29.3% -> more signals)
+  min_atr_value: 0.5          # To avoid division by zero or tiny ATRs
+  weekly_trend_enabled: true   # Keep weekly trend filter (49.4% pass)
+
+# Guardrails (parity mode)
+max_gap_atr: 0.60
+vol_band_low: 0.09
+vol_band_high: 0.17
+ir20d_debounce: true
+
+# Data Configuration
+data:
+  start_date: "2023-08-14"
+  end_date: "2025-10-21"
+  price_source: "eod_prices.parquet"
+  adjust_for_splits: true
+  adjust_for_dividends: true
+
+# Performance Targets (More Realistic)
+performance_targets:
+  expected_sharpe: 1.2        # More realistic target
+  expected_annual_vol: 0.12   # 12%
+  expected_annual_return: 0.15 # 15%
+  expected_signal_rate: 0.05  # 5% of observations should generate signals
+
+

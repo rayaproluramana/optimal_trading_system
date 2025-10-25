@@ -690,3 +690,4 @@ The system's modular architecture allows for easy customization and extension, w
 ---
 
 *This documentation covers the core functionality of the UnifiedTechnicalScreener. For specific implementation details, refer to the source code in `core_functionality/unified_screener.py` and related modules.*
+

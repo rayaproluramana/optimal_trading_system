@@ -1,0 +1,70 @@
+# Configuration for Champion v2 Execution Fixed
+# Surgical patches to stop churn, cut costs, and translate signal edge into P&L
+
+Configuration Hash: CHAMPION_V2_EXECUTION_FIXED_20251023_101500
+
+# Execution & Costs (ADV-aware model)
+commission_bps: 30.0
+adv_impact_k: 40.0
+adv_impact_alpha: 1.3
+adv_impact_ref: 0.10
+impact_cap_bps: 80.0
+rebalance_epsilon_bps: 50.0  # 75 bps if costs drift
+min_hold_days: 5
+max_hold_days: 10
+cooldown_days: 3
+adv_cap: 0.10  # 10% per-name cap, max 15%
+
+# Portfolio Sizing (safe defaults)
+top_k: 9
+name_cap: 0.10  # 10%
+gross_cap: 0.60  # 60%
+vol_target_annual: 0.13  # 13%
+max_scale_up: 0.35  # Allow scaling up on calm days
+max_scale_down: 0.20
+damping: 0.10  # Modest damping
+
+# Position Management (stop/target exits)
+stop_atr_multiple: 1.0
+trail_atr_multiple: 1.0
+target_atr_multiple: 1.8
+gap_nuke_atr: 0.60
+
+# Turnover Throttling
+max_new_entries_per_day: 3
+max_exits_per_day: 3
+max_notional_turnover_per_day: 0.30  # 30% NAV hard cap
+
+# Signal Generation (minimal filters to get signals flowing)
+signal_generation:
+  breakout_threshold: 0.10
+  volume_multiple_threshold: 0.50
+  regime_strength_threshold: 0.00  # Disabled for now
+  min_atr_value: 0.5
+  weekly_trend_enabled: false  # Disabled for now
+
+# Guardrails (parity mode)
+max_gap_atr: 0.60
+vol_band_low: 0.09
+vol_band_high: 0.17
+ir20d_debounce: true
+
+# Data Configuration
+data:
+  start_date: "2023-08-14"
+  end_date: "2025-10-21"
+  price_source: "eod_prices.parquet"
+  adjust_for_splits: true
+  adjust_for_dividends: true
+
+# Performance Targets (Execution Fixed)
+performance_targets:
+  expected_sharpe: 1.5        # Should improve from -5.148
+  expected_annual_vol: 0.13   # 13%
+  expected_annual_return: 0.20 # 20%
+  expected_orders_per_day: 4  # Target: ≤ 4
+  expected_median_cost_bps: 40 # Target: ≤ 40 bps
+  expected_avg_hold_days: 5    # Target: ≥ 5 days
+  expected_win_rate: 0.50     # Target: improve from 27%
+
+

@@ -56,3 +56,4 @@ Keep reconciliation and coverage asserts as permanent runtime tripwires—they'r
 **Allocation**: 5% canary, ultra-conservative guardrails
 
 *Quick Reference Card - October 24, 2025*
+

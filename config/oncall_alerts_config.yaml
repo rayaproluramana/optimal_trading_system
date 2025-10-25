@@ -1,0 +1,295 @@
+# On-Call & Alerts Configuration for Phase 1 Pilot
+# ================================================
+
+# On-call rotation
+oncall:
+  primary:
+    name: "Pilot Operator"
+    email: "pilot-operator@company.com"
+    phone: "+1-555-0101"
+    slack: "@pilot-operator"
+    
+  secondary:
+    name: "Quant Reviewer"
+    email: "quant-reviewer@company.com"
+    phone: "+1-555-0102"
+    slack: "@quant-reviewer"
+    
+  escalation:
+    engineering_lead:
+      name: "Engineering Lead"
+      email: "eng-lead@company.com"
+      phone: "+1-555-0103"
+      slack: "@eng-lead"
+      
+    trading_desk:
+      name: "Trading Desk"
+      email: "trading-desk@company.com"
+      phone: "+1-555-0104"
+      slack: "@trading-desk"
+
+# Alert severity levels
+severity_levels:
+  critical:
+    response_time: "5 minutes"
+    escalation: ["primary", "secondary", "engineering_lead"]
+    channels: ["phone", "slack", "email"]
+    
+  warning:
+    response_time: "30 minutes"
+    escalation: ["primary", "secondary"]
+    channels: ["slack", "email"]
+    
+  info:
+    response_time: "2 hours"
+    escalation: ["primary"]
+    channels: ["slack"]
+
+# Kill-switch configuration
+kill_switch:
+  triggers:
+    - name: "guard_failure"
+      description: "Any guard failure detected"
+      severity: "critical"
+      action: "halt_trading_immediately"
+      
+    - name: "tripwire_violation"
+      description: "Tripwire violation detected"
+      severity: "critical"
+      action: "halt_trading_immediately"
+      
+    - name: "data_freshness_exceeded"
+      description: "Data freshness exceeded 24 hours"
+      severity: "critical"
+      action: "halt_trading_immediately"
+      
+    - name: "determinism_failure"
+      description: "Determinism check failed"
+      severity: "critical"
+      action: "halt_trading_immediately"
+      
+    - name: "cost_monotonicity_violation"
+      description: "Cost monotonicity violated"
+      severity: "warning"
+      action: "reduce_trading_aggressiveness"
+      
+    - name: "capacity_warning"
+      description: "Capacity warning threshold breached"
+      severity: "warning"
+      action: "reduce_position_sizes"
+      
+    - name: "offset_variability_high"
+      description: "Offset variability too high"
+      severity: "warning"
+      action: "investigate_model_stability"
+
+# Alert rules
+alert_rules:
+  tripwires:
+    placebo_tripwire:
+      condition: "placebo_pvalue < 0.05"
+      severity: "critical"
+      message: "Placebo tripwire triggered - potential data leakage"
+      
+    extra_lag_tripwire:
+      condition: "lag_degradation > 0.1"
+      severity: "critical"
+      message: "Extra lag tripwire triggered - potential future data usage"
+      
+    jackknife_tripwire:
+      condition: "stability_cv > 0.2"
+      severity: "critical"
+      message: "Jackknife tripwire triggered - potential overfitting"
+  
+  performance:
+    sharpe_ratio_low:
+      condition: "sharpe_ratio < 0.8"
+      severity: "warning"
+      message: "Sharpe ratio below threshold"
+      
+    max_drawdown_high:
+      condition: "max_drawdown > 0.15"
+      severity: "warning"
+      message: "Max drawdown above threshold"
+      
+    information_ratio_low:
+      condition: "information_ratio < 0.3"
+      severity: "warning"
+      message: "Information ratio below threshold"
+  
+  operational:
+    run_failure:
+      condition: "run_success_rate < 0.99"
+      severity: "critical"
+      message: "Run success rate below SLO"
+      
+    data_freshness:
+      condition: "data_age_hours > 24"
+      severity: "critical"
+      message: "Data freshness exceeded 24 hours"
+      
+    artifact_missing:
+      condition: "required_artifacts_missing > 0"
+      severity: "warning"
+      message: "Required artifacts missing"
+  
+  capacity:
+    breakeven_capacity_low:
+      condition: "breakeven_capacity < 2.5"
+      severity: "warning"
+      message: "Breakeven capacity below 2.5% ADV"
+      
+    turnover_high:
+      condition: "turnover > 0.30"
+      severity: "warning"
+      message: "Turnover above 30% threshold"
+
+# Notification channels
+notification_channels:
+  slack:
+    webhook_url: "${SLACK_WEBHOOK_URL}"
+    channel: "#trading-alerts"
+    username: "Trading System Bot"
+    
+  email:
+    smtp_server: "smtp.company.com"
+    smtp_port: 587
+    username: "${EMAIL_USERNAME}"
+    password: "${EMAIL_PASSWORD}"
+    from_address: "trading-system@company.com"
+    
+  phone:
+    provider: "twilio"
+    account_sid: "${TWILIO_ACCOUNT_SID}"
+    auth_token: "${TWILIO_AUTH_TOKEN}"
+    from_number: "+1-555-0100"
+
+# Alert templates
+alert_templates:
+  critical:
+    subject: "🚨 CRITICAL: {alert_name} - {timestamp}"
+    body: |
+      **CRITICAL ALERT**
+      
+      Alert: {alert_name}
+      Time: {timestamp}
+      Severity: {severity}
+      
+      Description: {description}
+      
+      Action Required: {action}
+      
+      Please respond within 5 minutes.
+      
+      Pilot Tag: {pilot_tag}
+      Day: {day}
+      
+  warning:
+    subject: "⚠️ WARNING: {alert_name} - {timestamp}"
+    body: |
+      **WARNING ALERT**
+      
+      Alert: {alert_name}
+      Time: {timestamp}
+      Severity: {severity}
+      
+      Description: {description}
+      
+      Action Required: {action}
+      
+      Please respond within 30 minutes.
+      
+      Pilot Tag: {pilot_tag}
+      Day: {day}
+      
+  info:
+    subject: "ℹ️ INFO: {alert_name} - {timestamp}"
+    body: |
+      **INFO ALERT**
+      
+      Alert: {alert_name}
+      Time: {timestamp}
+      Severity: {severity}
+      
+      Description: {description}
+      
+      Pilot Tag: {pilot_tag}
+      Day: {day}
+
+# Escalation matrix
+escalation_matrix:
+  critical:
+    - level: 1
+      contacts: ["primary"]
+      timeout: "5 minutes"
+    - level: 2
+      contacts: ["secondary"]
+      timeout: "10 minutes"
+    - level: 3
+      contacts: ["engineering_lead"]
+      timeout: "15 minutes"
+      
+  warning:
+    - level: 1
+      contacts: ["primary"]
+      timeout: "30 minutes"
+    - level: 2
+      contacts: ["secondary"]
+      timeout: "60 minutes"
+      
+  info:
+    - level: 1
+      contacts: ["primary"]
+      timeout: "2 hours"
+
+# Alert suppression
+alert_suppression:
+  maintenance_windows:
+    - start: "2025-10-17 02:00:00"
+      end: "2025-10-17 04:00:00"
+      description: "Daily maintenance window"
+      
+  holiday_schedules:
+    - date: "2025-10-31"
+      description: "Halloween - reduced monitoring"
+    - date: "2025-11-28"
+      description: "Thanksgiving - reduced monitoring"
+      
+  quiet_hours:
+    start: "22:00"
+    end: "06:00"
+    timezone: "UTC"
+    suppress_severity: ["info"]
+    escalate_critical: true
+
+# Alert history and retention
+alert_history:
+  retention_days: 90
+  storage_location: "artifacts/pilot/phase1/alerts"
+  backup_frequency: "daily"
+  
+# Alert testing
+alert_testing:
+  test_frequency: "weekly"
+  test_day: "sunday"
+  test_time: "10:00"
+  test_contacts: ["primary"]
+  test_severity: "info"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

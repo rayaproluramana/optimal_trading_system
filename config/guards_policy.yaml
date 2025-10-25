@@ -1,0 +1,86 @@
+version: 2
+frozen_hash: GUARDRAIL_V2_PARITY_MODE_20251022_230000
+
+# PARITY MODE - Non-binding on green days
+risk_bands:
+  risk_on_threshold: 0.55
+  risk_off_threshold: 0.30
+  hysteresis_days: 2
+
+breadth_multipliers:
+  # Non-binding on green/chop for vol; gross only slightly trimmed in chop
+  vol_mult:
+    risk_on: 1.00
+    chop:    1.00
+    risk_off: 0.95
+  gross_mult:
+    risk_on: 1.00
+    chop:    0.85
+    risk_off: 0.70
+
+mtf:
+  scale_when_below: 1.00   # no scale-down in parity mode
+  tolerance_atr: 0.30
+  slope_min: null          # keep disabled
+
+relative_strength:
+  gate:
+    enabled: false         # gate OFF for parity (avoid flow choke)
+    top_pct: 0.20
+  rank_weight_rs: 0.20     # keep as weight bump only
+
+vol_target:
+  annual_target: 0.18
+  gross_cap: 0.95
+  max_scale_step_up: 0.50
+  max_scale_step_down: 0.25
+  damping: 0.05
+
+execution_safety:
+  gap_nuke_atr: 0.60
+  offside_hard_stop: true
+
+decisions:
+  vol_band: [0.09, 0.17]
+  # Debounce: single IR20D red -> MONITOR; PAUSE requires >=2 reds
+  pause_requires_multiple_reds: true
+
+flow:
+  min_candidates: 3
+  min_pass_rate_pct: 5
+  fallback_min_candidates: 2
+
+edge:
+  ir20d_min: 0.0
+  ir20d_consecutive: 3
+
+risk:
+  realized_vol_target: [0.09, 0.17]
+  max_gross: 1.0
+  offside_ok: false
+  max_drawdown_floor: -0.20
+
+costs:
+  bps_baseline: 30
+  bps_tolerance_pct: 0.25
+
+breadth:
+  risk_on: 0.55
+  risk_off: 0.30
+  hysteresis_days: 2
+  gross_scale: { risk_on: 1.00, chop: 0.85, risk_off: 0.70 }
+  vol_scale:   { risk_on: 1.00, chop: 1.00, risk_off: 0.95 }
+
+trade_rules:
+  max_gap_atr: 0.6
+  allow_new_in_risk_off: false
+
+limits:
+  name_cap: 0.10
+  sector_cap: 0.35
+  adv_cap: 0.10
+
+safety:
+  require_fresh_data_days: 3
+  require_coverage_pct: 95
+  require_no_nans_on_passers: true

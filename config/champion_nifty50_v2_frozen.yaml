@@ -1,0 +1,114 @@
+# Champion v2 Configuration - VALIDATED AND FROZEN
+# Generated: 2025-10-22
+# Performance: Sharpe 1.91, Vol 8.77%, Return 19.68%, MaxDD -10.14%
+# Validation: PASSED - Exact replay, cost robustness, capacity stress
+
+# Configuration Hash: CHAMPION_V2_20251022_153656
+# Data Fingerprint: NIFTY_200_2022_2023_141_SYMBOLS_VOL_TARGETING_V1
+# Execution Convention: PIT_SAFE_ADJUSTED_PRICES_UTC_TIMESTAMPS
+
+# Core Risk Parameters (Binding)
+risk_management:
+  vol_target_annual: 0.12
+  vol_lookback_days: 30
+  vol_floor: 0.05
+  vol_damping: 0.20
+  max_scale_step: 0.25
+  gross_cap: 0.50
+  top_k: 9
+  name_cap: 0.10
+  sector_cap: 0.30
+  rebalance_epsilon_bps: 50
+  min_hold_days: 3
+
+# Signal Thresholds (Winning 0.35/1.5 Posture)
+signal_generation:
+  regime_threshold: 0.60
+  breakout_up_thr: 0.35
+  volume_thr: 1.5
+  vol_percentile: 60
+  adaptive_volume_enabled: true
+  near_breakout_band_atr: 0.30
+  disable_nearbreak_in_chop: false
+
+# ATR-Based Risk Controls
+risk_controls:
+  stop_atr_multiple: 0.8
+  take_profit_atr_multiple: 1.5
+  trail_atr_multiple: 1.0
+  drawdown_throttle: 1.8
+
+# Advanced Features
+advanced_features:
+  timing_neutralization: true
+  mtm_gate: true
+  sector_neutralization: true
+  adaptive_volume_gate: true
+  regime_aware_gating: true
+
+# Data Configuration
+data_config:
+  universe: nifty_200
+  max_symbols: 141
+  data_source: live
+  price_adjustment: adjusted
+  timezone: UTC
+
+# Execution Configuration
+execution_config:
+  execution_lag: 1
+  slippage_model: linear
+  cost_model: fixed_plus_variable
+  adv_cap: 0.10  # 10% ADV cap for capacity management
+
+# Validation Results
+validation_results:
+  exact_replay: PASSED
+  sharpe_improvement: 0.73
+  return_improvement: 9.0
+  drawdown_improvement: 2.0
+  cost_robustness: PASSED
+  capacity_stress: PASSED
+  walkforward_methodology: VALIDATED
+
+# Paper Trading Configuration
+paper_trading:
+  champion_v2_notional: 0.15  # 15% notional
+  prior_champion_notional: 0.05  # 5% notional
+  kill_switches:
+    ir20d_threshold: 0.0
+    ir20d_consecutive_days: 3
+    cost_overrun_threshold: 0.50
+    invariant_breach: true
+    gross_leverage_threshold: 1.0
+  
+  daily_kpis:
+    expected_candidates: 5-9
+    pass_rate_min: 0.05
+    pass_rate_max: 0.15
+    trend_pass_rate_min: 0.10
+    offside_clean: true
+    gross_leverage_max: 1.0
+    cost_tolerance: 0.25
+
+# Promotion Gates
+promotion_gates:
+  paper_trading_days: 10
+  green_days_required: 10
+  scale_up_notional: 0.40  # 40% after 10 green days
+  final_promotion_days: 20  # Full promotion after 20 total days
+
+# Lock Artifacts
+lock_artifacts:
+  config_hash: CHAMPION_V2_20251022_153656
+  data_fingerprint: NIFTY_200_2022_2023_141_SYMBOLS_VOL_TARGETING_V1
+  validation_timestamp: 2025-10-22T15:26:57Z
+  performance_baseline:
+    sharpe: 1.91
+    volatility: 8.77
+    total_return: 19.68
+    max_drawdown: -10.14
+    win_rate: 59.39
+    signals_generated: 5118
+    total_costs: 1350.41
+    total_days: 293

@@ -1,0 +1,147 @@
+# Quarterly 3-Month Backtest Configuration
+# ========================================
+# Configuration for running a 3-month quarterly backtest with sufficient lookback
+
+name: "quarterly_3month"
+
+# Environment Variables for Production Safety
+environment:
+  REQUIRE_REAL: "1"                    # Block mock data under this flag
+  PRODUCTION_ENV: "1"                  # Production mode
+  CI_INVARIANTS_CHECK: "1"            # CI consistency checks
+  DISABLE_MOCK_DATA: "1"              # Force-disable synthetic data
+
+# Data Sources Configuration  
+data:
+  mode: "real"                        # Force real data mode
+  source: "parquet_files"              # Local parquet files
+  fallback_to_mock: false             # NO fallback to mock data
+  allow_synthetic: false              # NO synthetic data allowed
+  
+# File Paths (Real Data Only)
+paths:
+  prices_file: "data/prices.parquet"
+  corporate_actions_file: "data/corporate_actions.parquet"
+  config_root: "config"
+
+# Backtest Configuration
+config_name: "quarterly_3month"
+description: "Quarterly 3-Month Backtest Configuration with 6 months lookback"
+
+dates:
+  start_date: "2025-07-01T00:00:00+00:00"             # Start of Q3 2025
+  end_date: "2025-09-30T00:00:00+00:00"               # End of Q3 2025
+  eval_start_date: "2025-07-01T00:00:00+00:00"        # Evaluation start
+  eval_end_date: "2025-09-30T00:00:00+00:00"          # Evaluation end
+  data_period_days: 180                               # 6 months lookback for EMA calculations
+  eval_period_days: 90                                # 3 months evaluation
+  warmup_period_days: 30                              # 30 days warmup for indicators
+  auto_calculate_eval: true
+  ensure_historical_data: false
+
+universe:
+  universe_type: "custom"
+  custom_symbols:
+    - "ADANIPOWER"
+    - "ALKEM"
+    - "AMBUJACEM"
+    - "AUROPHARMA"
+    - "AXISBANK"
+    - "BAJAJ-AUTO"
+    - "BAJAJFINSV"
+    - "BAJFINANCE"
+    - "BANDHANBNK"
+    - "BHARTIARTL"
+    - "BIOCON"
+    - "BOSCHLTD"
+    - "BPCL"
+    - "BRIGADE"
+    - "BRITANNIA"
+    - "CHOLAFIN"
+    - "CIPLA"
+    - "COALINDIA"
+    - "COFORGE"
+    - "COLPAL"
+    - "DABUR"
+    - "DISHTV"
+    - "DIVISLAB"
+    - "DLF"
+    - "DRREDDY"
+    - "EICHERMOT"
+    - "EXIDEIND"
+    - "FEDERALBNK"
+    - "GAIL"
+    - "GLENMARK"
+    - "GODREJCP"
+    - "GODREJPROP"
+    - "GRASIM"
+    - "HCLTECH"
+    - "HDFCBANK"
+    - "HDFCLIFE"
+    - "HEIDELBERG"
+    - "HEROMOTOCO"
+    - "HINDALCO"
+    - "HINDPETRO"
+    - "HINDUNILVR"
+    - "ICICIBANK"
+    - "ICICIPRULI"
+    - "IDEA"
+    - "INDUSINDBK"
+    - "INFY"
+    - "IOC"
+    - "ITC"
+    - "JINDALSTEL"
+    - "JSWSTEEL"
+    - "KOTAKBANK"
+    - "LICHSGFIN"
+    - "LTTS"
+    - "LUPIN"
+    - "M&M"
+    - "MAHLIFE"
+    - "MARICO"
+    - "MARUTI"
+    - "MFSL"
+    - "MOIL"
+    - "MPHASIS"
+    - "NESTLEIND"
+    - "NETWORK18"
+    - "NMDC"
+    - "NTPC"
+    - "ONGC"
+    - "PERSISTENT"
+    - "PETRONET"
+    - "POWERGRID"
+    - "RADICO"
+    - "RAILTEL"
+    - "RAMCOCEM"
+    - "RBLBANK"
+    - "RCOM"
+    - "RELIANCE"
+    - "SAIL"
+    - "SBILIFE"
+    - "SBIN"
+    - "SHREECEM"
+    - "SOBHA"
+    - "SUNPHARMA"
+    - "SUNTV"
+    - "TATACOMM"
+    - "TATACONSUM"
+    - "TATAMOTORS"
+    - "TATAPOWER"
+    - "TATASTEEL"
+    - "TCS"
+    - "TECHM"
+    - "TORNTPHARM"
+    - "TORNTPOWER"
+    - "TVSMOTOR"
+    - "TVTODAY"
+    - "UBL"
+    - "ULTRACEMCO"
+    - "VEDL"
+    - "WIPRO"
+    - "ZEEL"
+
+parameters:
+  target_volatility: 0.0007
+  enable_vol_targeting: true
+  bps_cost: 5.0

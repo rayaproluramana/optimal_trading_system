@@ -1,0 +1,166 @@
+# Champion v2 Configuration - FLOW CONTROL OPTIMIZED
+# Generated: 2025-10-22
+# Performance: Sharpe 1.91, Vol 8.77%, Return 19.68%, MaxDD -10.14%
+# Optimization: Flow control fixes for 5-9 candidates/day
+
+# Configuration Hash: CHAMPION_V2_FLOW_CONTROL_20251022_160933
+# Data Fingerprint: NIFTY_200_2022_2023_141_SYMBOLS_VOL_TARGETING_V1
+
+# Core Risk Parameters (Optimized)
+risk_management:
+  vol_target_annual: 0.13  # Increased from 0.12 to 13%
+  vol_lookback_days: 30
+  vol_floor: 0.05
+  vol_damping: 0.20
+  max_scale_step: 0.15  # Increased from 0.25 to allow 1.15x scaling
+  gross_cap: 0.60  # Increased from 0.50 to enable full scaling
+  top_k: 9
+  name_cap: 0.10
+  sector_cap: 0.30
+  rebalance_epsilon_bps: 50
+  min_hold_days: 3
+
+# Signal Thresholds (Winning 0.35/1.5 Posture)
+signal_generation:
+  regime_threshold: 0.60
+  breakout_up_thr: 0.35
+  volume_thr: 1.5
+  vol_percentile: 60
+  adaptive_volume_enabled: true
+  near_breakout_band_atr: 0.30
+  disable_nearbreak_in_chop: false
+
+# Flow Control at Gates (NEW)
+flow_control:
+  adaptive_volume_gate:
+    enabled: true
+    quantile: 0.60  # per-symbol, last 60 sessions
+    hard_floor: 1.10  # won't drop below this
+  
+  quantile_trickle: 0.50  # when zero-flow, allow top 50% by score to trickle
+  breadth_floor: 1  # never zero the book on sparse days
+
+# Candidate Rules (Display-Only, Portfolio Rules Intact)
+candidate_rules:
+  strict_min:
+    score: 0.40
+    vol_mult: 1.20
+    regime: 0.60
+  
+  fallback_min:
+    score: 0.35
+    vol_mult: 1.10
+    regime: 0.55
+    near_breakout_atr: 0.30
+  
+  max_watchlist: 12
+
+# ATR-Based Risk Controls
+risk_controls:
+  stop_atr_multiple: 0.8
+  take_profit_atr_multiple: 1.5
+  trail_atr_multiple: 1.0
+  drawdown_throttle: 1.8
+
+# Advanced Features
+advanced_features:
+  timing_neutralization: true
+  mtm_gate: true
+  sector_neutralization: true
+  adaptive_volume_gate: true
+  regime_aware_gating: true
+
+# Data Configuration
+data_config:
+  universe: nifty_200
+  max_symbols: 141
+  data_source: live
+  price_adjustment: adjusted
+  timezone: UTC
+
+# Execution Configuration
+execution_config:
+  execution_lag: 1
+  slippage_model: linear
+  cost_model: fixed_plus_variable
+  adv_cap: 0.10
+
+# Scheduling Sanity (NEW)
+scheduling:
+  run_after_feed_delay_minutes: 10  # Start daily ops T+10 min after feed
+  preflight_checks:
+    latest_date_today: true
+    min_signals: 1
+    required_tech_columns: 67
+    abort_on_stale_data: true
+
+# Paper Trading Configuration
+paper_trading:
+  champion_v2_notional: 0.50  # 50% notional for Phase 1
+  prior_champion_notional: 0.10  # 10% notional for A/B
+  kill_switches:
+    ir20d_threshold: 0.0
+    ir20d_consecutive_days: 3
+    cost_overrun_threshold: 0.50
+    invariant_breach: true
+    gross_leverage_threshold: 1.0
+  
+  daily_kpis:
+    expected_candidates: 5-9
+    pass_rate_min: 0.05
+    pass_rate_max: 0.15
+    trend_pass_rate_min: 0.10
+    offside_clean: true
+    gross_leverage_max: 1.0
+    cost_tolerance: 0.25
+
+# Promotion Gates
+promotion_gates:
+  paper_trading_days: 10
+  green_days_required: 10
+  scale_up_notional: 0.40  # 40% after 10 green days
+  final_promotion_days: 20  # Full promotion after 20 total days
+
+# Flow Control Metadata
+flow_control_metadata:
+  timestamp: 2025-10-22T16:09:33Z
+  triage_root_cause: DATA_TIMING
+  fixes_applied:
+    - adaptive_volume_gate_enabled
+    - quantile_trickle_50_percent
+    - breadth_floor_set_to_1
+    - candidate_rules_fallback_added
+    - scheduling_sanity_checks
+  expected_outcome:
+    candidates_per_day: "5-9"
+    pass_rate: "5-15% (>=10% on trend days)"
+    scale_utilization: "0.90-1.15"
+    ir20d: ">= 0"
+    realized_vol: "10-15%"
+
+# Lock Artifacts
+lock_artifacts:
+  config_hash: CHAMPION_V2_FLOW_CONTROL_20251022_160933
+  data_fingerprint: NIFTY_200_2022_2023_141_SYMBOLS_VOL_TARGETING_V1
+  validation_timestamp: 2025-10-22T15:26:57Z
+  performance_baseline:
+    sharpe: 1.91
+    volatility: 8.77
+    total_return: 19.68
+    max_drawdown: -10.14
+    win_rate: 59.39
+    signals_generated: 5118
+    total_costs: 1350.41
+    total_days: 293
+
+# Validation Results
+validation_results:
+  exact_replay: PASSED
+  sharpe_improvement: 0.73
+  return_improvement: 9.0
+  drawdown_improvement: 2.0
+  cost_robustness: PASSED
+  capacity_stress: PASSED
+  walkforward_methodology: VALIDATED
+
+

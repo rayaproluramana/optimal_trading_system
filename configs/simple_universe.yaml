@@ -1,0 +1,18 @@
+# Simple config for full universe screener
+data:
+  start_date: "2024-01-01"
+  end_date: "2024-12-31"
+  universe: "all"
+
+screener:
+  min_data_days: 120
+  batch_size: 5
+
+scoring:
+  regime_multiplier:
+    bull: 1.0
+    neutral: 0.85
+    bear: 0.7
+
+
+

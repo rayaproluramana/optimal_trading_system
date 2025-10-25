@@ -1,0 +1,56 @@
+dates:
+  start: '2023-01-01'
+  end: '2023-12-31'
+universe: nifty_50
+max_symbols: 5
+horizons:
+- 1
+freeze_regime: true
+min_strength_threshold: 0.5
+weighting: ew_passers
+top_k_cap: 5  # YELLOW mode: reduced from 7 to 5
+breadth_floor: 1
+rebalance: daily
+rebalance_epsilon_bps: 40  # Keep at 40, drop to 25 only if churn spikes
+min_hold_days: 3
+vol_target_annual: 0.10  # YELLOW mode: reduced from 0.12 to 0.10
+vol_lookback_days: 30
+vol_floor: 0.05  # YELLOW mode: add vol floor
+drawdown_throttle: 1.8  # Keep unchanged
+mtm_gate: true
+timing_neutralization: true
+breakout:
+  ref_window: 15
+  eps_atr: 0.1
+  up_thr: 0.4
+  vol_thr: 1.8
+  quantile_trickle: 0.3
+market_trend_scaler: 0.7
+risk_limits:
+  name_cap: 0.07  # YELLOW mode: reduced from 0.10 to 0.07
+  sector_cap: 0.25  # YELLOW mode: reduced from 0.30 to 0.25
+costs:
+  base_bps: 7.5
+  spread_bps: 2.5
+  impact_on: false
+adv_cap: 0.1
+yellow_mode:
+  enabled: true
+  caps_applied:
+    name_cap: 0.07
+    sector_cap: 0.25
+    vol_target_annual: 0.10
+    top_k_cap: 5
+    vol_floor: 0.05
+  canary_notional_limit: 0.20  # Max 20% of planned risk
+  promotion_criteria:
+    clean_days_required: 10
+    uptrend_pass_rate_min: 0.10
+    rolling_20d_ir_min: 0.0
+    cost_overrun_max: 0.50
+champion_config:
+  sharpe_target: 1.95794837302976
+  source_csv: results/parameter_sensitivity_2024-10-01_2024-12-31.csv
+  generated_at: '2025-10-19 09:39:01.000677'
+  validation_status: YELLOW_MODE_ACTIVE
+

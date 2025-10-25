@@ -91,6 +91,7 @@ transaction_costs:
   impact_cap_bps: 80.0
   adv_cap: 0.050 # Surgical: 0.055→0.050 (-0.005 to hit ≤40 bps costs)
   participation_max: 0.08 # Surgical: 0.10→0.08 (-0.02 to hit ≤40 bps costs)
+  floor_bps: 5  # Minimum cost floor for live trading
   
   # Track B: Order counting & coalescing for validator alignment
   order_counting: parent_coalesced_15m # collapse child/cxl/replace inside 15m

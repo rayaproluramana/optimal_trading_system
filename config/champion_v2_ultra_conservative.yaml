@@ -1,0 +1,136 @@
+# Champion v2 Ultra-Conservative Configuration (v3)
+# Configuration Hash: CHAMPION_V2_ULTRA_CONSERVATIVE_20251024_070000
+# Date: 2025-10-24
+# Purpose: Ultra-conservative deployment after stress day analysis reveals over-optimization
+
+strategy_name: "Champion v2 Ultra-Conservative"
+version: "v3"
+configuration_hash: "CHAMPION_V2_ULTRA_CONSERVATIVE_20251024_070000"
+
+# Data Configuration
+data:
+  universe_file: "data/eod_prices.parquet"
+  start_date: "2023-08-14"
+  end_date: "2025-10-21"
+  min_price: 10.0
+  min_volume: 100000
+  min_market_cap: 1000000000
+
+# Signal Generation (unchanged - core logic)
+signal_generation:
+  regime_detection:
+    lookback_days: 20
+    regime_threshold: 0.02
+  volume_confirmation:
+    volume_multiple: 1.5
+    min_volume_days: 3
+  breakout_detection:
+    lookback_days: 20
+    breakout_threshold: 0.02
+    confirmation_days: 2
+
+# Risk Management - ULTRA CONSERVATIVE
+risk_management:
+  vol_target_annual: 0.12  # Reduced from 0.18
+  vol_damping: 0.15        # Increased damping
+  max_scale_up: 0.25       # Reduced from 0.50
+  max_scale_down: 0.30     # Increased from 0.20
+  vol_lookback_L: 30
+  breadth_vol_multiplier:
+    risk_on: 1.00
+    chop: 0.90
+    risk_off: 0.80
+  breadth_gross_multiplier:
+    risk_on: 0.95
+    chop: 0.75
+    risk_off: 0.55
+
+# Position Management - ULTRA CONSERVATIVE
+position_management:
+  top_k: 6                 # Reduced from 9
+  name_cap: 8.0            # Reduced from 10%
+  gross_cap: 50.0          # Reduced from 60%
+  min_hold_days: 5
+  max_hold_days: 10
+  cooldown_days: 4
+  max_new_entries_per_day: 0  # NO NEW ENTRIES during Phase-1
+  max_exits_per_day: 1
+  max_rebalances_per_day: 1
+  min_trade_weight: 0.002  # Increased from 0.0015
+  skip_rebalance_on_entry_day: true
+  first_cross_only: true
+  rebalance_days: [1, 4]   # Only Mon/Thu
+
+# Transaction Costs - ULTRA CONSERVATIVE
+transaction_costs:
+  base_cost_bps: 20.0
+  adv_cap: 0.055           # Reduced from 0.070 (5.5% ADV)
+  participation_max: 0.10  # Reduced from 0.125
+  rebalance_epsilon_bps: 220.0  # Increased from 160
+
+# Execution Controls - STRESS DAY OVERRIDES
+execution:
+  stress_day_overrides:
+    enabled: true
+    threshold_pct: 95.0    # Top 5% by |mkt_ret|
+    participation_max: 0.08  # 8% on stress days
+    adv_cap: 0.030         # 3% ADV on stress days
+    rebalance_epsilon_bps: 240.0  # +20 bps on stress days
+    max_new_entries_per_day: 0    # No new entries on stress days
+    max_exits_per_day: 1          # Only exits on stress days
+
+# Performance Targets - REALISTIC EXPECTATIONS
+performance_targets:
+  expected_sharpe: 0.8     # Reduced from 1.8 (realistic)
+  expected_annual_vol: 0.12
+  expected_annual_return: 0.10   # Reduced from 0.22
+  expected_orders_per_day: 2.5   # Reduced from 3.5
+  expected_median_cost_bps: 35.0 # Reduced from 38.0
+  stress_day_sharpe_min: 0.5     # NEW: Minimum stress day Sharpe
+  volatility_floor: 0.08         # NEW: Prevent artificial vol suppression
+
+# Monitoring & Alerts
+monitoring:
+  daily_checks:
+    - "nw_sharpe_ci_lo >= 1.2"
+    - "psr_vs_1.5 >= 0.95"
+    - "orders_per_day_median <= 3.0"
+    - "orders_per_day_p90 <= 6.0"
+    - "orders_per_day_max <= 10"
+    - "stress_day_sharpe >= 0.5"
+    - "stress_day_orders_per_day <= 5"
+    - "volatility >= 0.08"
+    - "volatility <= 0.15"
+    - "median_rt_cost_bps <= 40"
+  
+  kill_switches:
+    - "intraday_dd < -2.0%"
+    - "pnl_rolling_5d < -80 bps"
+    - "ci_lo < 1.0"
+    - "delay_perturbation_excess > 0.1"
+    - "capacity_shock_loss > 5%"
+    - "stress_day_sharpe < 0.0"
+
+# Dynamic Adjustments
+dynamic_adjustments:
+  - condition: "median_orders_per_day > 3 for 3 days"
+    action: "rebalance_epsilon_bps += 10"
+  - condition: "median_rt_cost_bps > 35"
+    action: "adv_cap = min(0.050, current)"
+  - condition: "p90_orders_per_day > 6"
+    action: "participation_max = min(0.08, current)"
+  - condition: "stress_day_orders_per_day > 5"
+    action: "participation_max = min(0.06, current)"
+  - condition: "volatility < 0.08"
+    action: "vol_target_annual = max(0.10, current)"
+
+# Deployment Settings
+deployment:
+  phase: "canary"
+  capital_allocation: 0.05  # 5% only
+  min_sample_days: 40
+  max_sample_days: 60
+  promotion_threshold_sharpe: 1.2
+  promotion_threshold_days: 10
+  expected_live_decay: 0.75  # Expect 75% decay from backtest
+

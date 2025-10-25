@@ -1,0 +1,66 @@
+# NIFTY 200 Backtest Configuration
+# Optimized for broader universe with adjusted parameters
+
+universe: nifty_200
+data_root: data/historical
+prices_basis: adjusted
+
+# Signal Generation Parameters (adjusted for broader universe)
+signals:
+  breakout:
+    lookback_period: 20
+    volume_threshold: 1.3  # Lower threshold for mid-caps
+    breakout_threshold: 0.025  # Slightly higher for more selectivity
+  regime:
+    sma_short: 50
+    sma_long: 200
+    threshold: 0.55  # Lower threshold for broader market
+  volume:
+    lookback_period: 60
+    threshold: 1.1  # Lower volume requirement
+
+# Portfolio Construction (adjusted for larger universe)
+portfolio:
+  max_symbols: 200
+  top_k_cap: 8  # More positions for diversification
+  regime_threshold: 0.55
+  vol_threshold: 1.6  # Lower volatility threshold
+  
+# Risk Management (adjusted for mid-caps)
+risk_management:
+  name_cap: 0.08  # Lower individual position size
+  sector_cap: 0.25  # Lower sector concentration
+  adv_cap_pct: 0.15  # Lower ADV utilization
+  vol_target_annual: 0.14  # Slightly higher vol target
+  rebalance_epsilon_bps: 50  # Higher rebalance threshold
+  drawdown_throttle: 1.6
+
+# Costs (higher for mid-caps)
+costs:
+  base_bps: 10.0  # Higher costs for mid-caps
+  spread_bps: 3.5
+  impact_on: true  # Include impact costs
+
+# Backtest Periods
+backtest_periods:
+  - name: "2020-2021_Bull"
+    start_date: "2020-01-01"
+    end_date: "2021-12-31"
+  - name: "2022_Stress"
+    start_date: "2022-01-01"
+    end_date: "2022-12-31"
+  - name: "2023_Recovery"
+    start_date: "2023-01-01"
+    end_date: "2023-12-31"
+  - name: "2024_Full"
+    start_date: "2024-01-01"
+    end_date: "2024-12-31"
+  - name: "2020-2024_Full"
+    start_date: "2020-01-01"
+    end_date: "2024-12-31"
+
+# Performance Targets (adjusted expectations)
+targets:
+  min_sharpe: 0.4  # Lower target due to mid-cap volatility
+  max_drawdown: 0.25  # Higher drawdown tolerance
+  min_hit_rate: 0.42  # Slightly lower hit rate

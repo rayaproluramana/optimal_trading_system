@@ -5,12 +5,29 @@ Monitors candidate count and generates alerts for unusual patterns
 
 import logging
 import json
+import io
 from datetime import datetime
 from pathlib import Path
 from typing import List, Dict, Any
 from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)
+
+def load_json(path: str) -> Any:
+    """Load JSON with strict UTF-8 encoding."""
+    with io.open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+def safe_load_json(path: str) -> Any:
+    """Load JSON with lenient encoding (handles BOM/odd chars)."""
+    with open(path, "rb") as f:
+        raw = f.read().decode("utf-8", errors="replace")
+    return json.loads(raw)
+
+def save_json(obj: Any, path: str):
+    """Save JSON with proper encoding."""
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=2)
 
 @dataclass
 class CandidateAlert:
@@ -49,16 +66,23 @@ class CandidateAlertSystem:
         self.alerts = self._load_alerts()
     
     def _load_alerts(self) -> List[CandidateAlert]:
-        """Load existing alerts from file."""
+        """Load existing alerts from file with safe JSON parsing."""
         if not self.alerts_file.exists():
             return []
         
         try:
-            with open(self.alerts_file, 'r', encoding='utf-8') as f:
-                alerts_data = json.load(f)
-            
-            alerts = []
-            for alert_data in alerts_data:
+            alerts_data = load_json(str(self.alerts_file))
+        except (FileNotFoundError, json.JSONDecodeError) as e:
+            logger.warning(f"Failed to load alerts with strict parsing: {e}")
+            try:
+                alerts_data = safe_load_json(str(self.alerts_file))
+            except Exception as e2:
+                logger.error(f"Failed to load alerts with lenient parsing: {e2}")
+                return []
+        
+        alerts = []
+        for alert_data in alerts_data:
+            try:
                 alert = CandidateAlert(
                     timestamp=alert_data["timestamp"],
                     alert_type=alert_data["alert_type"],
@@ -68,20 +92,17 @@ class CandidateAlertSystem:
                     threshold=alert_data["threshold"]
                 )
                 alerts.append(alert)
+            except KeyError as e:
+                logger.warning(f"Skipping malformed alert: missing field {e}")
+                continue
             
-            return alerts
-            
-        except Exception as e:
-            logger.error(f"Failed to load alerts: {e}")
-            return []
+        return alerts
     
     def _save_alerts(self):
-        """Save alerts to file."""
+        """Save alerts to file with proper encoding."""
         try:
             alerts_data = [alert.to_dict() for alert in self.alerts]
-            with open(self.alerts_file, 'w', encoding='utf-8') as f:
-                json.dump(alerts_data, f, indent=2, ensure_ascii=True)
-                
+            save_json(alerts_data, str(self.alerts_file))
         except Exception as e:
             logger.error(f"Failed to save alerts: {e}")
     

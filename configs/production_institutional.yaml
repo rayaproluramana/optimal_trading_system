@@ -1,0 +1,115 @@
+# PRODUCTION CONFIGURATION - INSTITUTIONAL TRADING SYSTEM
+# Comprehensive config for leak-free, tunable production trading
+
+# Data loading and warmup configuration
+data:
+  # how much raw price history to load before eval_start
+  indicator_warmup_days: 252   # safe default for EMA200-era setups
+  min_history_days: 260         # safety net
+
+# Evaluation window (relative to current date)
+eval:
+  start: null  # Will be set dynamically or via command line
+  end: null    # Will be set dynamically or via command line
+  timezone: UTC
+
+# PIT safety configuration
+pit:
+  # still used as a default, but per-feature overrides take precedence
+  default_warmup_days: 20
+  enforce_only_bundle: true
+  tail_grace_days: 2
+
+# Feature contract and coverage gates
+features:
+  bundle: "institutional"        # {core, institutional, custom}
+  selected: []                   # Optional explicit allowlist overrides bundle
+  normalize: "zscore_rolling"    # {zscore_rolling, rank_cs}
+  winsorize: 
+    p_low: 0.01
+    p_high: 0.99
+  drop_high_corr: 0.95          # Remove one of a pair if |ρ|>0.95
+  min_coverage_pct: 95.0        # Drop features below this coverage
+
+# Filter configuration (ADX/Volume gating as filters, not alpha contributors)
+filters:
+  adx_min: 20                   # 0 disables ADX filtering
+  vol_confirm: true             # Require OBV/MFI agreement on longs/shorts
+  squeeze_only: false            # Restrict trades to squeeze breakout context
+
+# Pattern configuration with no-leakage guarantees
+patterns:
+  enabled: false                # Disable patterns by default for TA-only mode
+  confirm_bars: 2               # Leak-proof confirmation delay
+  min_quality: "strict"         # {loose, normal, strict}
+
+# Composite signal configuration
+composite:
+  method: "equal_weight"        # {equal_weight, ic_weight, rank_ic_weight}
+  include_patterns: true
+  include_volume: true
+
+# Sign latching configuration
+latching:
+  enabled: false               # Quick kill-switch for latching
+  ic_lookback: 252              # 1 year for IC calculation
+  shrinkage_factor: 0.1         # Minimum weight for IC methods
+
+# Selection configuration (dual-sided by default)
+selection:
+  mode: "dual_sided_topk"       # {dual_sided_topk, top_k, threshold}
+  top_k_per_side: 5
+  min_names_per_day: 3
+  threshold: 0.0
+
+# Filter floor configuration
+filter:
+  floor: "none"                 # {none, q05, q10, q20, q30}
+
+# Alpha source configuration
+alpha:
+  source: "ta_composite"        # {ta_composite, final_signal, phase1_1_signal}
+
+# Returns configuration
+returns:
+  source: "from_prices"         # {from_prices, from_parquet}
+  parquet_path: "data/returns.parquet"
+  forward_h: 1
+
+# Risk management
+risk:
+  allow_zero_exposure: false
+  max_weight_per_name: 0.01
+  sector_cap: 0.20
+  min_days_per_symbol: 60   # hard guard for minimum days per symbol
+
+# Monitoring and health checks
+monitoring:
+  overlap_warn_threshold: 0
+  overlap_error_days: 3
+  coverage_warn_threshold: 90.0
+  outlier_warn_threshold: 0.5
+  date_earliest_allowed: "2010-01-01"
+  leakage_tripwire: true
+  correlation_cluster_threshold: 0.9
+  sparsity_min_hits: 0.5
+  sparsity_max_hits: 10.0
+  composite_scale_min: 0.2
+  composite_scale_max: 2.0
+
+# Performance optimization
+performance:
+  use_float32: true
+  cache_indicators: true
+  log_timings: true
+  vectorized_calculations: true
+
+# Data paths
+data_paths:
+  prices: "data/prices.parquet"
+  returns: "data/returns.parquet"
+  fundamentals: "data/fundamentals.parquet"
+  benchmarks: "data/benchmarks.parquet"
+
+
+

@@ -1,0 +1,79 @@
+# Champion v2 Configuration - Optimal from 9-Combo Risk-Binding Sweep
+# Generated: 2025-10-22
+# Performance: Sharpe 1.91, Vol 8.77%, Return 19.68%, MaxDD -10.14%
+
+# Core Risk Parameters (Binding)
+risk_management:
+  vol_target_annual: 0.12
+  vol_lookback_days: 30
+  vol_floor: 0.05
+  vol_damping: 0.20
+  max_scale_step: 0.25
+  gross_cap: 0.50
+  top_k: 9
+  name_cap: 0.10
+  sector_cap: 0.30
+  rebalance_epsilon_bps: 50
+  min_hold_days: 3
+
+# Signal Thresholds (Winning 0.35/1.5 Posture)
+signal_generation:
+  regime_threshold: 0.60
+  breakout_up_thr: 0.35
+  volume_thr: 1.5
+  vol_percentile: 60
+  adaptive_volume_enabled: true
+  near_breakout_band_atr: 0.30
+  disable_nearbreak_in_chop: false
+
+# ATR-Based Risk Controls
+risk_controls:
+  stop_atr_multiple: 0.8
+  take_profit_atr_multiple: 1.5
+  trail_atr_multiple: 1.0
+  drawdown_throttle: 1.8
+
+# Advanced Features
+advanced_features:
+  timing_neutralization: true
+  mtm_gate: true
+  sector_neutralization: true
+
+# Data & Execution
+data_config:
+  universe: nifty_200
+  max_symbols: 141
+  price_basis: adjusted_close
+  data_source: yfinance
+  timezone: Asia/Kolkata
+
+# Validation Gates
+validation_gates:
+  ann_vol_max: 0.15
+  max_dd_min: -0.20
+  ir20d_pass_rate_min: 0.70
+  turnover_max_multiplier: 1.25
+  median_scale_range: [0.7, 1.3]
+
+# Ops Expectations (K=9)
+ops_expectations:
+  daily_candidates_uptrend: [5, 9]
+  daily_candidates_mixed: [3, 6]
+  pass_rate_uptrend_min: 0.10
+  pass_rate_overall_range: [0.05, 0.15]
+  ir20d_kill_switch_threshold: 0.0
+  ir20d_kill_switch_checks: 3
+  offside_tolerance: false
+  gross_leverage_max: 1.0
+
+# Configuration Metadata
+config_metadata:
+  version: "v2"
+  created_date: "2025-10-22"
+  source: "9-combo_risk_binding_sweep"
+  champion_combo: 9
+  validation_status: "pending"
+  config_hash: "champion_v2_20251022"
+  data_fingerprint: "pending"
+
+

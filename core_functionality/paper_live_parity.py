@@ -146,7 +146,7 @@ class ParityValidator:
             f"Order counting {order_counting} != expected {EXPECTED_GUARDRAILS['ORDER_COUNTING']}"
         
         # Check cost floor
-        costs_config = self.config.get("costs", {})
+        costs_config = self.config.get("transaction_costs", {})
         cost_floor = costs_config.get("floor_bps", 0)
         assert cost_floor >= EXPECTED_GUARDRAILS["COST_FLOOR_BPS"], \
             f"Cost floor {cost_floor} < expected {EXPECTED_GUARDRAILS['COST_FLOOR_BPS']}"

@@ -1,0 +1,125 @@
+advanced_features:
+  adaptive_volume_gate: true
+  mtm_gate: true
+  regime_aware_gating: true
+  sector_neutralization: true
+  timing_neutralization: true
+candidate_rules:
+  fallback_min:
+    near_breakout_atr: 0.3
+    regime: 0.55
+    score: 0.35
+    vol_mult: 1.1
+  max_watchlist: 12
+  strict_min:
+    regime: 0.6
+    score: 0.4
+    vol_mult: 1.2
+data_config:
+  data_source: live
+  max_symbols: 141
+  price_adjustment: adjusted
+  timezone: UTC
+  universe: nifty_200
+execution_config:
+  adv_cap: 0.1
+  cost_model: fixed_plus_variable
+  execution_lag: 1
+  slippage_model: linear
+flow_control:
+  adaptive_volume_gate:
+    enabled: true
+    hard_floor: 1.1
+    quantile: 0.6
+  breadth_floor: 1
+  quantile_trickle: 0.5
+flow_control_metadata:
+  expected_outcome:
+    candidates_per_day: 5-9
+    ir20d: '>= 0'
+    pass_rate: 5-15% (>=10% on trend days)
+    realized_vol: 10-15%
+    scale_utilization: 0.90-1.15
+  fixes_applied:
+  - adaptive_volume_gate_enabled
+  - quantile_trickle_50_percent
+  - breadth_floor_set_to_1
+  - candidate_rules_fallback_added
+  - scheduling_sanity_checks
+  timestamp: '2025-10-22T16:11:17.006325'
+  triage_root_cause: DATA_TIMING
+lock_artifacts:
+  config_hash: CHAMPION_V2_FLOW_CONTROL_20251022_161117
+  data_fingerprint: NIFTY_200_2022_2023_141_SYMBOLS_VOL_TARGETING_V1
+  performance_baseline:
+    max_drawdown: -10.14
+    sharpe: 1.91
+    signals_generated: 5118
+    total_costs: 1350.41
+    total_days: 293
+    total_return: 19.68
+    volatility: 8.77
+    win_rate: 59.39
+  validation_timestamp: 2025-10-22 15:26:57+00:00
+paper_trading:
+  champion_v2_notional: 0.15
+  daily_kpis:
+    cost_tolerance: 0.25
+    expected_candidates: 5-9
+    gross_leverage_max: 1.0
+    offside_clean: true
+    pass_rate_max: 0.15
+    pass_rate_min: 0.05
+    trend_pass_rate_min: 0.1
+  kill_switches:
+    cost_overrun_threshold: 0.5
+    gross_leverage_threshold: 1.0
+    invariant_breach: true
+    ir20d_consecutive_days: 3
+    ir20d_threshold: 0.0
+  prior_champion_notional: 0.05
+promotion_gates:
+  final_promotion_days: 20
+  green_days_required: 10
+  paper_trading_days: 10
+  scale_up_notional: 0.4
+risk_controls:
+  drawdown_throttle: 1.8
+  stop_atr_multiple: 0.8
+  take_profit_atr_multiple: 1.5
+  trail_atr_multiple: 1.0
+risk_management:
+  gross_cap: 0.5
+  max_scale_step: 0.25
+  min_hold_days: 3
+  name_cap: 0.1
+  rebalance_epsilon_bps: 50
+  sector_cap: 0.3
+  top_k: 9
+  vol_damping: 0.2
+  vol_floor: 0.05
+  vol_lookback_days: 30
+  vol_target_annual: 0.12
+scheduling:
+  preflight_checks:
+    abort_on_stale_data: true
+    latest_date_today: true
+    min_signals: 1
+    required_tech_columns: 67
+  run_after_feed_delay_minutes: 10
+signal_generation:
+  adaptive_volume_enabled: true
+  breakout_up_thr: 0.35
+  disable_nearbreak_in_chop: false
+  near_breakout_band_atr: 0.3
+  regime_threshold: 0.6
+  vol_percentile: 60
+  volume_thr: 1.5
+validation_results:
+  capacity_stress: PASSED
+  cost_robustness: PASSED
+  drawdown_improvement: 2.0
+  exact_replay: PASSED
+  return_improvement: 9.0
+  sharpe_improvement: 0.73
+  walkforward_methodology: VALIDATED

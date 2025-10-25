@@ -1,0 +1,92 @@
+# Prior Champion Configuration - LEGACY
+# Generated: 2025-10-22
+# Performance: Sharpe 1.18, Vol 8.5%, Return 11%, MaxDD -12%
+# Status: LEGACY - Being replaced by Champion v2
+
+# Configuration Hash: CHAMPION_LEGACY_20251022_144811
+# Data Fingerprint: NIFTY_200_2022_2023_141_SYMBOLS_VOL_TARGETING_V0
+
+# Core Risk Parameters (Legacy)
+risk_management:
+  vol_target_annual: 0.12
+  vol_lookback_days: 30
+  vol_floor: 0.05
+  vol_damping: 0.20
+  max_scale_step: 0.25
+  gross_cap: 0.50
+  top_k: 7
+  name_cap: 0.08
+  sector_cap: 0.30
+  rebalance_epsilon_bps: 50
+  min_hold_days: 3
+
+# Signal Thresholds (Legacy)
+signal_generation:
+  regime_threshold: 0.60
+  breakout_up_thr: 0.35
+  volume_thr: 1.5
+  vol_percentile: 60
+  adaptive_volume_enabled: true
+  near_breakout_band_atr: 0.30
+  disable_nearbreak_in_chop: false
+
+# ATR-Based Risk Controls
+risk_controls:
+  stop_atr_multiple: 0.8
+  take_profit_atr_multiple: 1.5
+  trail_atr_multiple: 1.0
+  drawdown_throttle: 1.8
+
+# Advanced Features
+advanced_features:
+  timing_neutralization: true
+  mtm_gate: true
+  sector_neutralization: true
+  adaptive_volume_gate: true
+  regime_aware_gating: true
+
+# Data Configuration
+data_config:
+  universe: nifty_200
+  max_symbols: 141
+  data_source: live
+  price_adjustment: adjusted
+  timezone: UTC
+
+# Paper Trading Configuration
+paper_trading:
+  champion_v2_notional: 0.10  # 10% notional for A/B
+  prior_champion_notional: 0.10  # 10% notional
+  kill_switches:
+    ir20d_threshold: 0.0
+    ir20d_consecutive_days: 3
+    cost_overrun_threshold: 0.50
+    invariant_breach: true
+    gross_leverage_threshold: 1.0
+  
+  daily_kpis:
+    expected_candidates: 5-9
+    pass_rate_min: 0.05
+    pass_rate_max: 0.15
+    trend_pass_rate_min: 0.10
+    offside_clean: true
+    gross_leverage_max: 1.0
+    cost_tolerance: 0.25
+
+# Legacy Performance
+legacy_performance:
+  sharpe: 1.18
+  volatility: 8.5
+  total_return: 11.0
+  max_drawdown: -12.0
+  win_rate: 56.0
+  signals_generated: 4200
+  total_costs: 1200.0
+  total_days: 293
+
+# Lock Artifacts
+lock_artifacts:
+  config_hash: CHAMPION_LEGACY_20251022_144811
+  data_fingerprint: NIFTY_200_2022_2023_141_SYMBOLS_VOL_TARGETING_V0
+  validation_timestamp: 2025-10-22T14:48:11Z
+  status: LEGACY

@@ -1,0 +1,274 @@
+# Champion v2 Regime-Fixed Configuration (v4)
+# Configuration Hash: CHAMPION_V2_REGIME_FIXED_20251024_080000
+# Date: 2025-10-24
+# Purpose: Fix Q3 signal generation failure with robust regime detection
+# Status: REGIME FILTER FIXES IMPLEMENTED
+
+strategy_name: "Champion v2 Regime-Fixed"
+version: "v4"
+configuration_hash: "CHAMPION_V2_REGIME_FIXED_20251024_080000"
+regime_fixes_applied: true
+fix_date: "2025-10-24"
+
+# Data Configuration
+data:
+  universe_file: "data/eod_prices.parquet"
+  start_date: "2023-08-14"
+  end_date: "2025-10-21"
+  min_price: 10.0
+  min_volume: 100000
+  min_market_cap: 1000000000
+
+# Signal Generation - REGIME FILTER FIXES
+signal_generation:
+  regime_detection:
+    lookback_days: 20
+    regime_threshold: 0.02  # DEPRECATED - now using adaptive threshold
+    # NEW: Missing-safe regime combiner
+    missing_safe: true
+    min_components_present: 2
+    winsorize_limits: 0.01
+    lookback_days_zscore: 252
+
+# Regime Filter Configuration - Enhanced v3
+regime_filter:
+  enabled: true
+  method: "missing_safe_scalar_v3"
+  lookback_days: 252
+  
+  # Bootstrapping configuration
+  min_components_present: 1        # bootstrapping
+  boot_days: 60
+  min_components_present_after_boot: 2
+  
+  # Coverage definition
+  coverage_definition: "scalar_defined_or_bypass"
+  
+  # Adaptive percentile with auto-relaxation
+  adaptive_percentile:
+    base: 0.65
+    relax_if_coverage_below: 
+      pct: 60
+      lookback_days: 20
+      relaxed: 0.60
+  
+  # Confidence-weighted fallbacks
+  fallback_weights:
+    EMA200: 0.8
+    SMA100: 0.5
+    SMA50: 0.3
+    SMA20: 0.2
+  
+  # Neutral handling
+  neutral_on_unknown: 0.50
+  
+  # Extreme breakout bypass
+  extreme_breakout_bypass:
+    enabled: true
+    vol_q: 0.95
+    price_q: 0.90
+    size_scale: 0.5
+    counts_as_covered: true
+  
+  # Stress day overrides
+  stress_day_overrides:
+    enabled: true
+    threshold: 0.90
+    scalar: 0.3
+
+# Regime Components Mapping
+regime_components:
+  trend_sma: "price_vs_sma200_robust"
+  volatility: "volatility_20"
+  volume: "volume_ratio"
+  breadth: "price_vs_sma50"
+
+# Regime Weights
+regime_weights:
+  trend_sma: 0.3
+  volatility: 0.2
+  volume: 0.2
+  breadth: 0.3
+  
+  # NEW: Adaptive regime threshold
+  adaptive_regime_threshold:
+    enabled: true
+    method: "rolling_percentile"
+    lookback_days: 252
+    percentile: 0.65
+    min_coverage_ratio: 0.6
+  
+  # NEW: Failsafe bypass rules
+  failsafe_bypass:
+    extreme_breakout_bypass:
+      enabled: true
+      vol_quantile: 0.95
+      price_quantile: 0.90
+      size_scale: 0.50
+    
+    unknown_regime_policy:
+      action: "neutral"  # neutral | small_on | block
+      neutral_position_scale: 0.50
+  
+  volume_confirmation:
+    volume_multiple: 1.5
+    min_volume_days: 3
+  
+  breakout_detection:
+    lookback_days: 20
+    breakout_threshold: 0.02
+    confirmation_days: 2
+
+# Risk Management - CONSERVATIVE SETTINGS
+risk_management:
+  vol_target_annual: 0.12
+  vol_damping: 0.15
+  max_scale_up: 0.25
+  max_scale_down: 0.30
+  vol_lookback_L: 30
+  breadth_vol_multiplier:
+    risk_on: 1.00
+    chop: 0.90
+    risk_off: 0.80
+  breadth_gross_multiplier:
+    risk_on: 0.95
+    chop: 0.75
+    risk_off: 0.55
+
+# Position Management - CONSERVATIVE SETTINGS
+position_management:
+  top_k: 6
+  name_cap: 8.0
+  gross_cap: 50.0
+  min_hold_days: 5
+  max_hold_days: 10
+  cooldown_days: 4
+  max_new_entries_per_day: 0  # NO NEW ENTRIES during Phase-1
+  max_exits_per_day: 1
+  max_rebalances_per_day: 1
+  min_trade_weight: 0.002
+  skip_rebalance_on_entry_day: true
+  first_cross_only: true
+  rebalance_days: [1, 4]
+
+# Transaction Costs - CONSERVATIVE SETTINGS
+transaction_costs:
+  base_cost_bps: 20.0
+  adv_cap: 0.055
+  participation_max: 0.10
+  rebalance_epsilon_bps: 220.0
+
+# Execution Controls - STRESS DAY OVERRIDES
+execution:
+  stress_day_overrides:
+    enabled: true
+    threshold_pct: 95.0
+    participation_max: 0.08
+    adv_cap: 0.030
+    rebalance_epsilon_bps: 240.0
+    max_new_entries_per_day: 0
+    max_exits_per_day: 1
+
+# NEW: Regime Monitoring & Health Checks
+regime_monitoring:
+  enabled: true
+  kpis:
+    regime_coverage_threshold: 0.6
+    gate_block_rate_threshold: 0.7
+    unknown_regime_threshold: 0.3
+    consecutive_zero_days_threshold: 5
+    health_score_threshold: 50
+  
+  alerts:
+    low_regime_coverage: true
+    high_gate_block_rate: true
+    silent_failure_detection: true
+    high_unknown_regime: true
+    extended_silent_period: true
+    degenerate_regime_distribution: true
+  
+  daily_checks:
+    - "regime_coverage >= 0.6"
+    - "gate_block_rate <= 0.7"
+    - "post_filter_signals > 0 if pre_filter_signals > 0"
+    - "regime_unknown_ratio <= 0.3"
+    - "max_consecutive_zero_signals <= 5"
+    - "health_score >= 50"
+
+# Performance Targets - REALISTIC EXPECTATIONS
+performance_targets:
+  expected_sharpe: 0.8
+  expected_annual_vol: 0.12
+  expected_annual_return: 0.10
+  expected_orders_per_day: 2.5
+  expected_median_cost_bps: 35.0
+  stress_day_sharpe_min: 0.5
+  volatility_floor: 0.08
+
+# Monitoring & Alerts - ENHANCED
+monitoring:
+  daily_checks:
+    - "nw_sharpe_ci_lo >= 1.2"
+    - "psr_vs_1.5 >= 0.95"
+    - "orders_per_day_median <= 3.0"
+    - "orders_per_day_p90 <= 6.0"
+    - "orders_per_day_max <= 10"
+    - "stress_day_sharpe >= 0.5"
+    - "stress_day_orders_per_day <= 5"
+    - "volatility >= 0.08"
+    - "volatility <= 0.15"
+    - "median_rt_cost_bps <= 40"
+    # NEW: Regime monitoring checks
+    - "regime_coverage >= 0.6"
+    - "gate_block_rate <= 0.7"
+    - "regime_unknown_ratio <= 0.3"
+    - "health_score >= 50"
+  
+  kill_switches:
+    - "intraday_dd < -2.0%"
+    - "pnl_rolling_5d < -80 bps"
+    - "ci_lo < 1.0"
+    - "delay_perturbation_excess > 0.1"
+    - "capacity_shock_loss > 5%"
+    - "stress_day_sharpe < 0.0"
+    # NEW: Regime-related kill switches
+    - "regime_coverage < 0.3"
+    - "gate_block_rate > 0.9"
+    - "consecutive_zero_signals > 10"
+    - "health_score < 20"
+
+# Dynamic Adjustments - ENHANCED
+dynamic_adjustments:
+  - condition: "median_orders_per_day > 3 for 3 days"
+    action: "rebalance_epsilon_bps += 10"
+  - condition: "median_rt_cost_bps > 35"
+    action: "adv_cap = min(0.050, current)"
+  - condition: "p90_orders_per_day > 6"
+    action: "participation_max = min(0.08, current)"
+  - condition: "stress_day_orders_per_day > 5"
+    action: "participation_max = min(0.06, current)"
+  - condition: "volatility < 0.08"
+    action: "vol_target_annual = max(0.10, current)"
+  # NEW: Regime-related adjustments
+  - condition: "regime_coverage < 0.5 for 5 days"
+    action: "min_components_present = max(1, current - 1)"
+  - condition: "gate_block_rate > 0.8 for 3 days"
+    action: "adaptive_regime_threshold.percentile = min(0.8, current + 0.05)"
+  - condition: "health_score < 30"
+    action: "unknown_regime_policy.action = 'small_on'"
+
+# Deployment Settings - ULTRA CONSERVATIVE
+deployment:
+  phase: "regime_fixed_validation"
+  capital_allocation: 0.0  # NO DEPLOYMENT until Q3 re-validated
+  min_sample_days: 40
+  max_sample_days: 60
+  promotion_threshold_sharpe: 1.2
+  promotion_threshold_days: 10
+  expected_live_decay: 0.75
+  
+  # NEW: Regime validation requirements
+  regime_validation_required: true
+  q3_signal_generation_test: true
+  regime_monitoring_enabled: true
+  health_score_minimum: 80

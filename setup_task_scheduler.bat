@@ -59,3 +59,4 @@ echo - Delete: schtasks /delete /tn "Nifty50DataUpdateMorning" /f
 echo.
 echo Press any key to exit.
 pause >nul
+

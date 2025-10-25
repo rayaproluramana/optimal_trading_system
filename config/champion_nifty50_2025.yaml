@@ -1,0 +1,47 @@
+dates:
+  start: '2025-01-01'
+  end: '2025-09-30'
+universe: nifty_50
+max_symbols: 5
+horizons:
+- 1
+freeze_regime: true
+min_strength_threshold: 0.6
+weighting: ew_passers
+top_k_cap: 5  # CHAMPION: K=5
+breadth_floor: 1
+rebalance: daily
+rebalance_epsilon_bps: 40
+min_hold_days: 3
+vol_target_annual: 0.12
+vol_lookback_days: 30
+drawdown_throttle: 1.8
+mtm_gate: true
+timing_neutralization: true
+breakout:
+  ref_window: 15
+  eps_atr: 0.1
+  up_thr: 0.25  # AGGRESSIVE: 0.35 -> 0.25
+  vol_thr: 1.5  # RELAXED: 1.8 -> 1.5
+  quantile_trickle: 0.5  # AGGRESSIVE: 0.40 -> 0.50
+  near_breakout_band: 0.30
+  retest_bars: 3
+market_trend_scaler: 0.7
+risk_limits:
+  name_cap: 0.1
+  sector_cap: 0.3
+costs:
+  base_bps: 7.5
+  spread_bps: 2.5
+  impact_on: false
+adv_cap: 0.1
+adaptive_volume:
+  enabled: true
+  lookback_sessions: 60
+  floor_threshold: 1.0
+  uptrend_only: true
+sentinel_config:
+  year: 2025
+  regime: "recent_performance"
+  top_k: 5
+  validation_status: SENTINEL_RECENT_2025

@@ -73,3 +73,4 @@ pause >nul
 
 :exit
 exit /b 0
+

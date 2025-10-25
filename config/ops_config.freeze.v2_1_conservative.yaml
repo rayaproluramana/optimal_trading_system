@@ -1,0 +1,150 @@
+# Frozen Configuration v2.1 - Conservative Phase-1 Deployment
+# SHA-256: f48ce9ab1c78acadbd38a8d08b24d1c1d01ff6d50b5b7327f4461a802f173cbc
+# Expected: f48ce9ab1c78acadbd38a8d08b24d1c1d01ff6d50b5b7327f4461a802f173cbc
+# Actual: DCFCC647DDD2FB07C04D8885AFB24F702370D3ADB845CE76DE414430BC6E7E1C
+# 
+# This configuration is FROZEN for Phase-1 canary deployment (10% book)
+# Do not modify without explicit approval and checksum update
+#
+# Configuration Hash: CHAMPION_V2_1_CONSERVATIVE_FROZEN_20251024_070000
+# Strategy Name: Champion v2.1 Conservative (Phase-1 Canary)
+# Deployment: 10% book, 20-30 trading days
+# Expected Live Sharpe: 1.0-1.5 (vs 4.6 backtest)
+
+# Risk Management (Conservative)
+risk_management:
+  vol_target_annual: 0.18
+  vol_damping: 0.05
+  max_scale_up: 0.5
+  max_scale_down: 0.2
+  drawdown_throttle: 0.05
+  vol_lookback_L: 30
+  breadth_vol_multiplier:
+    risk_on: 1.05
+    chop: 0.95
+    risk_off: 0.85
+  breadth_gross_multiplier:
+    risk_on: 1.0
+    chop: 0.8
+    risk_off: 0.6
+
+# Signal Generation (Unchanged)
+signal_generation:
+  breakout_threshold: 0.1
+  volume_multiple_threshold: 0.5
+  regime_strength_threshold: 0.0
+  min_atr_value: 0.5
+  weekly_trend_enabled: false
+
+# Position Management (Conservative)
+position_management:
+  min_hold_days: 5
+  max_hold_days: 10
+  cooldown_days: 4
+  stop_atr_multiple: 1.0
+  trail_atr_multiple: 1.0
+  target_atr_multiple: 1.8
+  max_new_entries_per_day: 0  # LOCKED for Phase-1
+  max_exits_per_day: 1
+  max_rebalances_per_day: 1
+  min_trade_weight: 0.0015
+  skip_rebalance_on_entry_day: true
+  max_notional_turnover_per_day: 0.30
+  rebalance_epsilon_bps: 220.0  # Conservative: 210→220
+  rebalance_days: [1, 4]  # Weekly rebalance gate: Mon=1, Thu=4 only
+  first_cross_only: true
+
+# Transaction Costs (Conservative)
+transaction_costs:
+  commission_bps: 30.0
+  adv_impact_k: 40.0
+  adv_impact_alpha: 1.3
+  adv_impact_ref: 0.10
+  impact_cap_bps: 80.0
+  adv_cap: 0.055  # Conservative: 0.060→0.055
+  participation_max: 0.10  # Conservative: 0.125→0.10
+
+# Portfolio Construction (Unchanged)
+portfolio_construction:
+  vol_lookback_days: 30
+  max_scale_step: 0.35
+  gross_cap: 0.6
+  top_k: 9
+  name_cap: 0.1
+  sector_cap: 0.3
+
+# Guardrails (Conservative Phase-1)
+guardrails:
+  max_gap_atr: 0.60
+  perturbation_sanity:
+    max_allowed_delay_plus1_excess: 0.1
+    max_allowed_delay_minus1_excess: 0.1
+  capacity_shock_tolerance: -0.05  # Kill if degradation > 5%
+  stress_day_sharpe_min: 1.0  # Kill if stress day Sharpe < 1.0
+  orders_per_day:
+    median_max: 3.0  # Conservative: 4.0→3.0
+    p90_max: 6.0  # New guard
+    single_day_max: 10  # New guard
+  costs:
+    median_max_bps: 40.0
+    stress_day_max_bps: 35.0  # Tighter on stress days
+  volatility:
+    min_annual: 0.10
+    max_annual: 0.15
+  drawdown:
+    intraday_max: -0.02  # Kill if intraday DD < -2%
+    rolling_5d_max: -0.008  # Kill if 5D P&L < -80 bps
+
+# Performance Targets (Conservative Live Expectations)
+performance_targets:
+  expected_sharpe: 1.5  # Conservative: 1.0-1.5 range
+  expected_annual_vol: 0.13
+  expected_annual_return: 0.20  # Conservative: 13-20% range
+  expected_orders_per_day: 3.0  # Conservative: median ≤ 3.0
+  expected_median_cost_bps: 35.0  # Conservative: ≤ 35 bps
+  expected_max_drawdown: -0.08  # Conservative: -8% max DD
+
+# Phase-1 Deployment Settings
+deployment:
+  phase: "canary"
+  book_size_percent: 10  # Conservative: 10% (not 20%)
+  duration_days: 30  # Extended: 20-30 trading days
+  promotion_threshold_sharpe: 1.2  # CI lower bound
+  promotion_threshold_psr: 0.95  # PSR vs SR*=1.5
+  kill_switch_active: true
+  monitoring_frequency: "daily"
+  reporting_frequency: "daily"
+
+# No-Drama Knobs (Dynamic Adjustments)
+no_drama_knobs:
+  orders_per_day:
+    threshold: 3.0
+    consecutive_days: 3
+    action: "increase_rebalance_epsilon"
+    adjustment: 10.0  # +10 bps
+  costs:
+    threshold_bps: 35.0
+    action: "decrease_adv_cap"
+    adjustment: 0.005  # -0.5%
+  participation:
+    p90_threshold: 6.0
+    action: "decrease_participation_max"
+    adjustment: 0.02  # -2%
+
+# Validation Settings
+validation:
+  block_lengths: [5, 10, 20]  # For CI robustness testing
+  bootstrap_samples: 2000
+  confidence_level: 0.95
+  rolling_window_days: 63
+  step_size_days: 21
+  nw_lags: 7
+
+# Metadata
+metadata:
+  version: "v2.1-conservative"
+  frozen: true
+  checksum: "f48ce9ab1c78acadbd38a8d08b24d1c1d01ff6d50b5b7327f4461a802f173cbc"
+  created: "2025-01-24T07:00:00Z"
+  author: "Champion v2.1 Conservative Deployment"
+  description: "Frozen configuration for Phase-1 canary deployment with conservative guardrails"

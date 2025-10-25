@@ -1,0 +1,192 @@
+# Phase 1 TA-only Pilot Configuration
+# ===================================
+# 10-20 day paper trading pilot to prove stability, realism, and ops
+
+pilot:
+  name: "phase1_ta_only"
+  tag: "pilot-20251017"
+  duration_days: 15  # Start with 15 days, extend to 20 if needed
+  start_date: "2025-10-17"
+  end_date: "2025-11-01"
+  mode: "paper_trading"
+  
+  # Pilot success gates (must hold across the period)
+  success_gates:
+    tripwires:
+      placebo_threshold: 0.0
+      extra_lag_threshold: 0.0
+      jackknife_threshold: 0.0
+      
+    offset_variability:
+      sharpe_iqr_factor_max: 0.25
+      winrate_iqr_pct_max: 5.0
+      
+    cost_monotonicity:
+      require_monotonic: true
+      test_multipliers: [0.5, 1.0, 2.0]
+      
+    capacity:
+      breakeven_min_pct_adv: 2.5
+      tier1_sleeve: true
+      
+    holdout_honesty:
+      oos_sharpe_min_ratio_vs_is: 0.60
+      ir_sign_must_match: true
+      
+    ops_slos:
+      run_success_min: 0.99
+      data_freshness_max_hours: 24
+      
+    determinism:
+      require_bit_identical: true
+      manifest_immutability: true
+
+# Daily cadence configuration
+daily_cadence:
+  morning_procedures:
+    - "validate_configs"
+    - "check_data_freshness"
+    - "run_backtest"
+    - "archive_artifacts"
+    - "gate_checks"
+    
+  midday_procedures:
+    - "kpi_review"
+    - "alert_processing"
+    - "issue_management"
+    
+  evening_procedures:
+    - "generate_daily_report"
+    - "update_dashboard"
+    - "rotate_logs"
+    - "system_maintenance"
+
+# Artifacts per run
+artifacts:
+  required_files:
+    - "manifest.json"
+    - "metrics.json"
+    - "tripwire.json"
+    - "logs.ndjson"
+    - "capacity_curve.csv"
+    - "cost_sweep.csv"
+    
+  storage:
+    local_path: "artifacts/pilot/phase1"
+    s3_bucket: "optimal-trading-system-artifacts"
+    s3_prefix: "phase1_pilot"
+
+# On-call & alerts
+oncall:
+  primary: "pilot_operator"
+  secondary: "quant_reviewer"
+  escalation_matrix:
+    critical: ["pilot_operator", "quant_reviewer", "engineering_lead"]
+    warning: ["pilot_operator", "quant_reviewer"]
+    info: ["pilot_operator"]
+    
+  kill_switch:
+    triggers:
+      - "guard_failure"
+      - "tripwire_violation"
+      - "data_freshness_exceeded"
+      - "determinism_failure"
+    action: "halt_trading_immediately"
+
+# Evidence pack configuration
+evidence_pack:
+  weekly_reports:
+    - "kpi_rollup"
+    - "incident_log"
+    - "broker_verifiable_artifacts"
+    - "timeline_battery_summary"
+    
+  final_report:
+    - "complete_kpi_rollup"
+    - "full_incident_log"
+    - "all_artifacts_with_hashes"
+    - "timeline_battery_pass_rate"
+    - "go_no_go_recommendation"
+    
+  timeline_battery:
+    target_pass_rate: 0.70
+    gates:
+      - "tripwires"
+      - "offset_variability"
+      - "cost_monotonicity"
+      - "capacity"
+      - "holdout_honesty"
+      - "ops_slos"
+      - "determinism"
+
+# Monitoring & alerting
+monitoring:
+  kpis:
+    - "is_sharpe_ratio"
+    - "oos_sharpe_ratio"
+    - "information_ratio"
+    - "turnover"
+    - "max_drawdown"
+    - "capacity_breakeven"
+    - "cost_monotonicity"
+    - "offset_variability_iqr"
+    
+  alerts:
+    critical:
+      - "tripwire_violation"
+      - "kill_switch_triggered"
+      - "determinism_failure"
+      - "data_freshness_exceeded"
+      
+    warning:
+      - "kpi_threshold_breach"
+      - "capacity_warning"
+      - "cost_monotonicity_warning"
+      
+    info:
+      - "daily_run_complete"
+      - "artifacts_archived"
+      - "report_generated"
+
+# Backtest configuration
+backtest:
+  config: "3_month"
+  start_date: "2020-01-01"
+  end_date: "2024-12-31"
+  universe: "nse100"
+  rebalance_frequency: "daily"
+  
+  # TA-only specific settings
+  ta_only_mode: true
+  ml_features: false
+  ensemble_models: false
+  
+  # Risk management
+  max_position_size: 0.05
+  max_sector_exposure: 0.20
+  max_turnover: 0.30
+  
+  # Cost model
+  cost_model:
+    spread_bps: 5.0
+    impact_model: "square_root"
+    commission_bps: 2.0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

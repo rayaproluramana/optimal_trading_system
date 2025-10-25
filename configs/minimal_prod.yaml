@@ -1,0 +1,36 @@
+# MINIMAL PRODUCTION CONFIG
+# Explicit, minimal configuration for production trading
+
+selection:
+  mode: dual_sided_topk
+  top_k_per_side: 5
+  min_names_per_day: 3
+
+filter:
+  floor: none
+
+alpha:
+  source: ta_composite
+
+returns:
+  source: from_prices
+  forward_h: 1
+
+risk:
+  allow_zero_exposure: false
+  max_weight_per_name: 0.01
+  sector_cap: 0.20
+
+features:
+  bundle: institutional
+  # contract enforced/validated elsewhere
+
+# Optional monitoring (minimal)
+monitoring:
+  overlap_warn_threshold: 0
+  coverage_warn_threshold: 90.0
+  composite_scale_min: 0.2
+  composite_scale_max: 2.0
+
+
+

@@ -1,0 +1,80 @@
+# Champion v2 Original Baseline Configuration
+# This recreates the exact setup that achieved 1.91 Sharpe on 2022-2023
+
+# System Configuration
+system_name: "Champion v2 Original Baseline"
+version: "v2.0.0"
+configuration_hash: "CHAMPION_V2_ORIGINAL_BASELINE_20251023_070000"
+
+# Universe Configuration
+universe:
+  symbols_file: "data/nifty200_symbols.txt"
+  max_symbols: 200
+  min_price: 50.0
+  min_volume: 1000000
+
+# Signal Generation
+signal_generation:
+  # Original v2 thresholds (not the later permissive settings)
+  breakout_threshold: 0.35
+  volume_threshold: 1.5
+  regime_threshold: 0.60
+  
+  # Original v2 filters (no breadth/RS/MTF)
+  use_breadth_filter: false
+  use_rs_filter: false
+  use_mtf_filter: false
+  
+  # Original v2 position sizing
+  top_k: 9
+  equal_weight: true
+  
+  # Original v2 stops/targets
+  stop_loss_atr: 2.0
+  take_profit_atr: 3.0
+  trailing_stop: true
+
+# Risk Management (Original v2 settings)
+risk_management:
+  # Original v2 caps
+  gross_cap: 0.50  # Original v2 gross cap
+  name_cap: 0.10   # Original v2 name cap
+  sector_cap: 0.30
+  
+  # Original v2 volatility targeting
+  vol_target_annual: 0.12  # Original v2 vol target
+  vol_damping: 0.15
+  max_scale_step_up: 0.20
+  max_scale_step_down: 0.15
+  
+  # Original v2 position lifecycle (no min_hold_days)
+  min_hold_days: 0  # Original v2 had no min hold
+  cooldown_days: 0  # Original v2 had no cooldown
+  daily_rebalance: true
+
+# Transaction Costs (Original v2 settings)
+transaction_costs:
+  cost_bps: 20.0  # Original v2 cost assumption
+  rebalance_epsilon_bps: 40.0  # Original v2 rebalance epsilon
+
+# Data Configuration
+data:
+  start_date: "2023-08-14"  # Available data starts here
+  end_date: "2025-10-21"    # Available data ends here
+  price_source: "eod_prices.parquet"
+  adjust_for_splits: true
+  adjust_for_dividends: true
+
+# Performance Targets (Original v2 expectations)
+performance_targets:
+  target_sharpe: 1.7
+  target_volatility: 0.09  # ~9% realized vol
+  target_return: 0.15      # ~15% annual return
+  max_drawdown: -0.15      # -15% max drawdown
+
+# Monitoring
+monitoring:
+  daily_kpis: true
+  performance_tracking: true
+  risk_monitoring: true
+  cost_tracking: true

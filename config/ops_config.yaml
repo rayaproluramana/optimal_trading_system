@@ -1,0 +1,50 @@
+# Handoff – Trading Ops (Oct-2025)
+status:
+  guardrails: "parity on green days; calibrated CONTINUE/MONITOR/PAUSE"
+  data: "real EOD; PIT-safe; T+1 returns; no leakage"
+  metrics: "use Newey–West Sharpe (nw_lags=7)"
+
+execution:
+  rebalance_epsilon_bps: 150
+  rebalance_days: [1, 4]           # Mon, Thu (0=Sun)
+  max_new_entries_per_day: 1
+  adv_cap_p95: 0.070
+  participation_max: 0.125
+
+positions:
+  min_hold_days: 5
+  max_hold_days: 10
+  cooldown_days: 4
+  first_cross_only: true
+
+risk:
+  vol_target_annual: 0.18
+  vol_lookback_L: 30
+  max_scale_step_up: 0.50
+  max_scale_step_down: 0.20
+  damping: 0.05
+  breadth_vol_multiplier:
+    risk_on: 1.05
+    chop: 0.95
+    risk_off: 0.85
+  breadth_gross_multiplier:
+    risk_on: 1.00
+    chop: 0.80
+    risk_off: 0.60
+
+validation:
+  windows: [63, 126]          # days
+  step: 21                     # days
+  nw_lags: 7
+  pass_bands:
+    median_nw_sharpe_min: 1.2
+    p25_nw_sharpe_min: 0.6
+    vol_annual_min: 0.10
+    vol_annual_max: 0.15
+    orders_per_day_max: 4
+    median_rt_cost_bps_max: 40
+    catastrophic_windows_max: 0
+
+# If misses:
+# - Orders/cost high → +10 bps epsilon or adv_cap_p95 −0.005
+# - Vol <10% → raise vol_target_annual to 0.20; ensure scaler can step up

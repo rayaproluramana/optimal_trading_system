@@ -63,3 +63,4 @@
 **Allocation**: 5% canary, ultra-conservative guardrails  
 
 *One-Pager Checklist - October 24, 2025*
+

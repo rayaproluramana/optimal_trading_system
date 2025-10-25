@@ -1,0 +1,66 @@
+# NIFTY 50 Backtest Configuration
+# Optimized for large-cap universe with proven parameters
+
+universe: nifty_50
+data_root: data/historical
+prices_basis: adjusted
+
+# Signal Generation Parameters
+signals:
+  breakout:
+    lookback_period: 20
+    volume_threshold: 1.5
+    breakout_threshold: 0.02
+  regime:
+    sma_short: 50
+    sma_long: 200
+    threshold: 0.6
+  volume:
+    lookback_period: 60
+    threshold: 1.2
+
+# Portfolio Construction
+portfolio:
+  max_symbols: 50
+  top_k_cap: 5
+  regime_threshold: 0.6
+  vol_threshold: 1.8
+  
+# Risk Management
+risk_management:
+  name_cap: 0.10
+  sector_cap: 0.30
+  adv_cap_pct: 0.20
+  vol_target_annual: 0.12
+  rebalance_epsilon_bps: 40
+  drawdown_throttle: 1.8
+
+# Costs
+costs:
+  base_bps: 7.5
+  spread_bps: 2.5
+  impact_on: false
+
+# Backtest Periods
+backtest_periods:
+  - name: "2020-2021_Bull"
+    start_date: "2020-01-01"
+    end_date: "2021-12-31"
+  - name: "2022_Stress"
+    start_date: "2022-01-01"
+    end_date: "2022-12-31"
+  - name: "2023_Recovery"
+    start_date: "2023-01-01"
+    end_date: "2023-12-31"
+  - name: "2024_Full"
+    start_date: "2024-01-01"
+    end_date: "2024-12-31"
+  - name: "2020-2024_Full"
+    start_date: "2020-01-01"
+    end_date: "2024-12-31"
+
+# Performance Targets
+targets:
+  min_sharpe: 0.5
+  max_drawdown: 0.20
+  min_hit_rate: 0.45

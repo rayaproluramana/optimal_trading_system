@@ -1,0 +1,87 @@
+# Baseline Configuration for NIFTY 50 Trading System
+# Frozen parameters based on parameter sweep results
+# Generated: 2025-10-19
+
+# Core System Configuration
+dates:
+  start: "2023-01-01"
+  end: "2023-12-31"
+
+universe: "nifty_50"
+max_symbols: 5
+horizons: [1]
+
+# Signal Generation
+freeze_regime: true
+min_strength_threshold: 0.50
+weighting: "ew_passers"
+
+# Portfolio Construction
+top_k_cap: 7
+breadth_floor: 1
+rebalance: "daily"
+rebalance_epsilon_bps: 40
+min_hold_days: 3
+
+# Risk Management
+vol_target_annual: 0.12
+vol_lookback_days: 30
+drawdown_throttle: 1.8
+mtm_gate: true
+timing_neutralization: true
+
+# Breakout Configuration (from sweep winner)
+breakout:
+  ref_window: 15
+  eps_atr: 0.10
+  up_thr: 0.40
+  vol_thr: 1.80  # from sweep winner
+  quantile_trickle: 0.30
+
+# Market Trend Scaler
+market_trend_scaler: 0.7
+
+# Risk Limits
+risk_limits:
+  name_cap: 0.10
+  sector_cap: 0.30
+
+# Cost Configuration
+costs:
+  base_bps: 7.5
+  spread_bps: 2.5
+  impact_on: false
+  adv_cap: 0.10
+
+# Paper Trading Configuration
+paper_trading:
+  enabled: true
+  duration_weeks: 4
+  daily_exports: true
+  kill_switches: true
+  
+  # Green-light guardrails
+  guardrails:
+    uptrend_pass_rate_min: 0.10
+    uptrend_pass_rate_days: 5
+    rolling_ir_min: 0.0
+    rolling_ir_checks: 3
+    cost_overrun_max: 0.50
+    drawdown_throttle_max: 0.02
+    drawdown_throttle_days: 20
+  
+  # Performance targets
+  targets:
+    sharpe_min: 0.5
+    ic_min: 0.0
+    days_with_positions_min: 0.60
+    days_with_positions_max: 0.15
+    gross_exposure_max: 0.30
+    
+  # Promotion criteria
+  promotion:
+    walkforward_sharpe_min: 0.5
+    uptrend_decile_days_min: 40
+    cost_realism_max: 0.50
+    killswitch_trips_max: 0
+

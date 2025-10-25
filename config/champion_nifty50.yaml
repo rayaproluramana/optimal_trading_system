@@ -1,0 +1,41 @@
+dates:
+  start: '2023-01-01'
+  end: '2023-12-31'
+universe: nifty_50
+max_symbols: 5
+horizons:
+- 1
+freeze_regime: true
+min_strength_threshold: 0.5
+weighting: ew_passers
+top_k_cap: 3
+breadth_floor: 1
+rebalance: daily
+rebalance_epsilon_bps: 40
+min_hold_days: 3
+vol_target_annual: 0.12
+vol_lookback_days: 30
+drawdown_throttle: 1.8
+mtm_gate: true
+timing_neutralization: true
+breakout:
+  ref_window: 15
+  eps_atr: 0.1
+  up_thr: 0.4
+  vol_thr: 1.8
+  quantile_trickle: 0.3
+market_trend_scaler: 0.7
+risk_limits:
+  name_cap: 0.1
+  sector_cap: 0.3
+costs:
+  base_bps: 7.5
+  spread_bps: 2.5
+  impact_on: false
+adv_cap: 0.1
+champion_config:
+  sharpe_target: 1.95794837302976
+  source_csv: results/parameter_sensitivity_2024-10-01_2024-12-31.csv
+  generated_at: '2025-10-19 09:39:01.000677'
+  validation_status: PENDING
+

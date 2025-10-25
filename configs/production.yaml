@@ -1,0 +1,149 @@
+# Production Trading System Configuration
+# Final prod checklist - hardened settings for live trading
+
+selection:
+  mode: dual_sided_topk     # {dual_sided_topk, top_k, threshold}
+  top_k_per_side: 5
+  min_names_per_day: 3
+
+filter:
+  floor: none               # {none, q10, q20, q30}
+
+alpha:
+  source: ta_composite      # {ta_composite, final_signal, phase1_1_signal}
+
+returns:
+  source: from_prices       # or from_parquet
+  parquet_path: data/returns.parquet
+  forward_h: 1
+
+risk:
+  allow_zero_exposure: false
+  max_weight_per_name: 0.01
+  sector_cap: 0.20
+
+# Monitoring thresholds
+monitoring:
+  overlap_warn_threshold: 0
+  overlap_error_days: 3
+  coverage_warn_threshold: 95.0
+  outlier_warn_threshold: 0.5
+  date_earliest_allowed: "2010-01-01"
+  
+# Artifact persistence
+artifacts:
+  persist_signals: true
+  persist_alpha_returns: true
+  persist_exposure_summary: true
+
+# Strategic overlays configuration
+strategic_overlays:
+  parameters:
+    enable_regime_filter: true
+    enable_vcp_filter: true
+    enable_rs_filter: true
+    enable_mtf_filter: true
+    min_confirmations: 2
+    regime_weight: 0.3
+    vcp_weight: 0.25
+    rs_weight: 0.25
+    mtf_weight: 0.2
+    benchmark_symbol: "NIFTY50"
+
+# Market regime configuration
+market_regime:
+  breadth_thresholds:
+    breadth_thrust_min: 0.65
+    advance_decline_min: 0.55
+    volume_thrust_min: 1.5
+    regime_lookback: 20
+
+# VCP pattern configuration
+vcp_pattern:
+  parameters:
+    trend_ma_long: 150
+    trend_ma_medium: 200
+    min_pullbacks: 2
+    max_pullbacks: 4
+    min_contraction: 0.6
+    volume_dryup_threshold: 0.5
+    breakout_volume_threshold: 1.5
+    tight_range_threshold: 0.15
+  vcp_only: false
+
+# Relative strength configuration
+relative_strength:
+  parameters:
+    rs_period: 252
+    rs_smoothing: 21
+    rs_ranking_period: 63
+    min_rs_percentile: 80
+    rs_slope_period: 20
+    min_rs_slope: 0.02
+
+# Multi-timeframe configuration
+multi_timeframe:
+  parameters:
+    daily_ma: 20
+    weekly_ma: 20
+    monthly_ma: 12
+    trend_confirmation: true
+    momentum_confirmation: true
+    volume_confirmation: true
+    min_timeframes: 2
+
+# Advanced technical indicators
+advanced_indicators:
+  parameters:
+    adx_period: 14
+    cci_period: 20
+    mfi_period: 14
+    obv_smoothing: 10
+    vpt_smoothing: 5
+    bb_width_period: 20
+    keltner_period: 20
+    keltner_multiplier: 2.0
+    swing_lookback: 20
+    volume_breakout_multiplier: 1.5
+    volatility_squeeze_period: 20
+
+# Chart patterns configuration
+chart_patterns:
+  parameters:
+    cup_handle_min_days: 20
+    cup_handle_max_days: 65
+    cup_depth_min: 0.12
+    cup_depth_max: 0.33
+    handle_depth_min: 0.03
+    handle_depth_max: 0.12
+    double_top_min_days: 10
+    double_top_max_days: 40
+    double_top_tolerance: 0.02
+    triangle_min_days: 10
+    triangle_max_days: 30
+    flag_min_days: 5
+    flag_max_days: 15
+    flag_retracement_max: 0.5
+
+# Institutional screener configuration
+institutional_screener:
+  parameters:
+    min_adx_trend: 25
+    max_adx_ranging: 20
+    min_obv_divergence: 0.1
+    min_mfi_overbought: 80
+    max_mfi_oversold: 20
+    min_bb_width_squeeze: 0.02
+    min_volume_breakout: 1.5
+    min_pattern_strength: 0.6
+    enable_trend_filter: true
+    enable_volume_filter: true
+    enable_pattern_filter: true
+    enable_volatility_filter: true
+
+# Data paths configuration
+data_paths:
+  prices: "data/prices.parquet"
+  returns: "data/returns.parquet"
+  fundamentals: "data/fundamentals.parquet"
+  benchmarks: "data/benchmarks.parquet"
